@@ -93,6 +93,7 @@ test_that("un lot renvoie a une vente du registre 7 de la meme foret", {
   autre <- foret_creer(con, "Autre foret", "communal", surface_ha = 10)
   # Identifiants propres a cette execution : la base de test persiste.
   uid <- function() {
+    set.seed(NULL)   # testthat fixe la graine : sans cela, memes ids a chaque run
     h <- paste(sample(c(0:9, letters[1:6]), 30, replace = TRUE), collapse = "")
     sprintf("%s-%s-4%s-8%s-%s", substr(h, 1, 8), substr(h, 9, 12),
             substr(h, 13, 15), substr(h, 16, 18), substr(h, 19, 30))
