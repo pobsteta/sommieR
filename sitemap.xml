@@ -46,6 +46,7 @@
 <url><loc>https://pobsteta.github.io/sommieR/reference/SOMMIER_PROJECTIONS_EDIGEO.html</loc></url>
 <url><loc>https://pobsteta.github.io/sommieR/reference/SOMMIER_REFERENTIELS.html</loc></url>
 <url><loc>https://pobsteta.github.io/sommieR/reference/SOMMIER_REGIMES.html</loc></url>
+<url><loc>https://pobsteta.github.io/sommieR/reference/SOMMIER_REGIMES_TVA.html</loc></url>
 <url><loc>https://pobsteta.github.io/sommieR/reference/SOMMIER_REGISTRES.html</loc></url>
 <url><loc>https://pobsteta.github.io/sommieR/reference/SOMMIER_REGISTRES_OUVERTS.html</loc></url>
 <url><loc>https://pobsteta.github.io/sommieR/reference/SOMMIER_REVETEMENTS.html</loc></url>
@@ -83,6 +84,8 @@
 <url><loc>https://pobsteta.github.io/sommieR/reference/entrees_en_data_frame.html</loc></url>
 <url><loc>https://pobsteta.github.io/sommieR/reference/exercice_definir.html</loc></url>
 <url><loc>https://pobsteta.github.io/sommieR/reference/foret_creer.html</loc></url>
+<url><loc>https://pobsteta.github.io/sommieR/reference/foret_regime_tva.html</loc></url>
+<url><loc>https://pobsteta.github.io/sommieR/reference/foret_regime_tva_definir.html</loc></url>
 <url><loc>https://pobsteta.github.io/sommieR/reference/geometries.html</loc></url>
 <url><loc>https://pobsteta.github.io/sommieR/reference/index.html</loc></url>
 <url><loc>https://pobsteta.github.io/sommieR/reference/jcs.html</loc></url>

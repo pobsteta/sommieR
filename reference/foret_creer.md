@@ -12,7 +12,8 @@ foret_creer(
   proprietaire = NULL,
   date_application_regime_forestier = NULL,
   surface_ha = NULL,
-  id = uuid_v4()
+  id = uuid_v4(),
+  regime_tva = "inconnu"
 )
 ```
 
@@ -46,6 +47,14 @@ foret_creer(
 - id:
 
   UUID a affecter ; genere si absent.
+
+- regime_tva:
+
+  Regime de TVA declare pour la foret : l'un de
+  [SOMMIER_REGIMES_TVA](https://pobsteta.github.io/sommieR/reference/SOMMIER_REGIMES_TVA.md)
+  (`"ht"`, `"ttc"`, `"inconnu"`). Defaut `"inconnu"` : il n'est jamais
+  deduit. Se corrige par
+  [`foret_regime_tva_definir()`](https://pobsteta.github.io/sommieR/reference/foret_regime_tva_definir.md).
 
 ## Value
 

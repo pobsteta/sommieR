@@ -52,7 +52,8 @@
 <span>  proprietaire <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  date_application_regime_forestier <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  surface_ha <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  id <span class="op">=</span> <span class="fu"><a href="uuid_v4.html">uuid_v4</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  id <span class="op">=</span> <span class="fu"><a href="uuid_v4.html">uuid_v4</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  regime_tva <span class="op">=</span> <span class="st">"inconnu"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -87,6 +88,12 @@ forestier - sans objet en foret privee.</p></dd>
 
 <dt id="arg-id">id<a class="anchor" aria-label="anchor" href="#arg-id"></a></dt>
 <dd><p>UUID a affecter ; genere si absent.</p></dd>
+
+
+<dt id="arg-regime-tva">regime_tva<a class="anchor" aria-label="anchor" href="#arg-regime-tva"></a></dt>
+<dd><p>Regime de TVA declare pour la foret : l'un de
+<a href="SOMMIER_REGIMES_TVA.html">SOMMIER_REGIMES_TVA</a> (<code>"ht"</code>, <code>"ttc"</code>, <code>"inconnu"</code>). Defaut <code>"inconnu"</code> :
+il n'est jamais deduit. Se corrige par <code><a href="foret_regime_tva_definir.html">foret_regime_tva_definir()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

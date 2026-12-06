@@ -1003,6 +1003,10 @@ Forêts, unités de gestion à identifiant stable, filiation et exercices.
 
 - [`foret_creer()`](https://pobsteta.github.io/sommieR/reference/foret_creer.md)
   : Creation d'une foret
+- [`foret_regime_tva()`](https://pobsteta.github.io/sommieR/reference/foret_regime_tva.md)
+  : Regime de TVA declare d'une foret
+- [`foret_regime_tva_definir()`](https://pobsteta.github.io/sommieR/reference/foret_regime_tva_definir.md)
+  : Declarer le regime de TVA d'une foret
 - [`ug_creer()`](https://pobsteta.github.io/sommieR/reference/ug_creer.md)
   : Creation d'une unite de gestion
 - [`ug_lire()`](https://pobsteta.github.io/sommieR/reference/ug_lire.md)
@@ -1013,6 +1017,8 @@ Forêts, unités de gestion à identifiant stable, filiation et exercices.
   : Fusion d'unites de gestion
 - [`SOMMIER_REGIMES`](https://pobsteta.github.io/sommieR/reference/SOMMIER_REGIMES.md)
   : Regimes de propriete forestiere
+- [`SOMMIER_REGIMES_TVA`](https://pobsteta.github.io/sommieR/reference/SOMMIER_REGIMES_TVA.md)
+  : Regimes de TVA declarables pour une foret
 
 ## Aménagement et balance de possibilité
 
