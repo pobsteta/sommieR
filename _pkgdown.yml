@@ -126,6 +126,7 @@ reference:
     - SOMMIER_DISPOSITIFS_FISCAUX
     - budget_definir
     - sommier_bilan_financier
+    - sommier_exporter_flux
     - sommier_execution_budgetaire
   - title: "Registre 8 — évènements et faune"
     desc: >
