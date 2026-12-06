@@ -11,7 +11,8 @@ foret_creer(
   proprietaire = NULL,
   date_application_regime_forestier = NULL,
   surface_ha = NULL,
-  id = uuid_v4()
+  id = uuid_v4(),
+  regime_tva = "inconnu"
 )
 }
 \arguments{
@@ -29,6 +30,10 @@ forestier - sans objet en foret privee.}
 \item{surface_ha}{Surface en hectares (facultatif).}
 
 \item{id}{UUID a affecter ; genere si absent.}
+
+\item{regime_tva}{Regime de TVA declare pour la foret : l'un de
+\link{SOMMIER_REGIMES_TVA} (\code{"ht"}, \code{"ttc"}, \code{"inconnu"}). Defaut \code{"inconnu"} :
+il n'est jamais deduit. Se corrige par \code{\link[=foret_regime_tva_definir]{foret_regime_tva_definir()}}.}
 }
 \value{
 L'UUID de la foret creee.
