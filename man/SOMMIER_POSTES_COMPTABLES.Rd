@@ -23,9 +23,21 @@ Les rubriques suivent les quatre blocs de l'imprime :
 peche, concessions).
 \item \code{travaux_entretien} : entretien des peuplements, des infrastructures, du
 tourisme, de la chasse et de la peche, exploitation en regie.
-\item \code{travaux_neufs} : reboisement, equipement, tourisme.
-\item \code{autres_frais} : impots fonciers, frais de garderie, honoraires.
+\item \code{travaux_neufs} : reboisement, equipement, tourisme ; desserte et
+equipements.
+\item \code{autres_frais} : impots fonciers, frais de garderie, honoraires,
+assurances, foncier.
 }
+
+Trois postes dedies s'ajoutent aux dix-neuf de l'imprime (mission 179, lot 1
+de la spec 076 de nemeton) : \code{assurances} et \code{foncier} (\code{autres_frais}),
+\code{desserte_equipements} (\code{travaux_neufs}). Le reboisement n'a pas de poste
+dedie : \code{reboisement} reste le seul poste, nemeton le compte en
+investissement durable (spec 076, Q9). Ils sont ajoutes a la fin : aucun poste existant ne change
+de sens ni de rubrique, donc aucune entree passee n'est touchee. Les
+anciennes ecritures (\code{autres_frais}, \code{equipement}, \code{reboisement}) restent
+valides ; le classement fin en gestion ou investissement est celui du
+consommateur de l'export.
 
 \code{frais_garderie} ne concerne en pratique que la foret communale, et
 \code{bois_delivres} que l'affouage ; ils ne sont pas pour autant interdits
