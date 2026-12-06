@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sommieR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.11.2.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,7 +39,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="2026.11.2.9000" id="sommier-20261129000-en-développement">sommieR 2026.11.2.9000 (en développement)<a class="anchor" aria-label="anchor" href="#sommier-20261129000-en-d%C3%A9veloppement"></a></h2>
+<h2 class="pkg-version" data-toc-text="2026.12.1" id="sommier-2026121-2026-12-06">sommieR 2026.12.1 (2026-12-06)<a class="anchor" aria-label="anchor" href="#sommier-2026121-2026-12-06"></a></h2>
 <p>Export du paquet de flux vers nemeton (mission 182, lot 1 « Valeur &amp; risque », spec 076, contrat des flux 1.0, annexe B n° 14).</p>
 <ul><li>
 <strong><code>sommier_exporter_flux(con, foret_id, chemin)</code></strong> écrit un <em>Frictionless Data Package</em> : <code>flux.csv</code> (une ligne par entrée du registre 7, entrées corrigées comprises : <code>corrige_id</code> dit laquelle remplace laquelle, le lecteur écarte la remplacée), <code>prelevements.csv</code> (les lots du registre 5 liés à une vente ; l’en-tête seul sans lot), <code>correspondance_ugf.csv</code> et <code>datapackage.json</code> (Table Schema, clés étrangères, objet <code>contrat</code> : version 1.0, producteur, date d’export, forêt, monnaie EUR, <code>regime_tva</code> déclaré, <code>statut_foret</code> déduit du régime). <code>tiers</code> n’est jamais exporté ; <code>essence</code> l’est telle que saisie, aucun code n’est inventé ; <code>id_ugf</code> est le <code>numero_affichage</code> de l’unité de gestion. Aucune dépendance à nemeton ; rien n’est écrit dans le registre.</li>
