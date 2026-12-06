@@ -17,7 +17,8 @@ registre7_ecriture(
   tiers = NULL,
   reference = NULL,
   dispositif_fiscal = NULL,
-  observations = NULL
+  observations = NULL,
+  essence = NULL
 )
 ```
 
@@ -64,6 +65,14 @@ registre7_ecriture(
 
   Observations libres (facultatif).
 
+- essence:
+
+  Essence de la vente (facultatif), en texte libre comme aux registres
+  5, 6 et 9 : l'export la traduit en code a quatre lettres par
+  `correspondance_essences.csv`. Ecrite avec `quantite` et
+  `unite = "m3"`, elle donne le volume vendu par essence. Absente des
+  ecritures passees, dont le payload et l'empreinte ne changent pas.
+
 ## Value
 
 Une liste nommee, prete a etre passee a
@@ -83,6 +92,34 @@ qu'il designe une personne physique. Le champ est facultatif, et il doit
 etre omis lorsqu'il n'est pas necessaire : une entree de sommier ne
 s'efface pas, l'append-only s'appliquant aussi aux donnees personnelles
 qu'on y aurait mises sans besoin.
+
+**Sens de `date_evenement`** (a fixer a l'ecriture,
+[`sommier_entree()`](https://pobsteta.github.io/sommieR/reference/sommier_entree.md))
+: la date de la **piece comptable** - titre de recette, facture ou
+mandat, celle que porte `reference` -, non la date du paiement ni celle
+de l'exploitation ; pour un `bois_delivres`, la **date de delivrance**.
+Elle fixe la periode d'un bilan et l'annee de deflation ; elle reste
+dans l'`exercice`. La date d'exploitation d'un lot de bois s'inscrit sur
+le lot (registre 5,
+[`registre5_coupe()`](https://pobsteta.github.io/sommieR/reference/registre5_coupe.md)),
+pas ici.
+
+**Montant d'un `bois_delivres`** : la taxe d'affouage **encaissee**
+(contrat 1.0 de nemeton), `0` si la delivrance est gratuite ; le bois
+delivre n'est pas valorise en nature. Son volume va dans `quantite`
+(m3).
+
+**Rattachement a une unite de gestion.** Le registre 7 est a l'echelle
+`"mixte"` : `sommier_entree(..., ug_uuid = )` accepte une unite de
+gestion, facultative ; sans elle l'ecriture reste a l'echelle de la
+foret, comme toutes les ecritures passees.
+
+**Lots.** Une vente de bois sur pied ou faconne se detaille en lots au
+registre 5 : une entree `coupe_realisee` par lot, liee a la vente par
+`vente_id` (l'`id` de l'entree du registre 7), voir
+[`registre5_coupe()`](https://pobsteta.github.io/sommieR/reference/registre5_coupe.md).
+Le poste de la vente est `bois_sur_pied`, `bois_faconnes` ou
+`bois_delivres`.
 
 ## Examples
 

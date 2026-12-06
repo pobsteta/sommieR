@@ -34,13 +34,16 @@ empreinte. Il est passe en `1.4.0` quand l'etat s'est mis a dependre de
 la forme de l'element - point, ligne, surface -, que le constat recopie.
 Le registre 5 est passe en `1.3.0` quand un produit accidentel a pu
 renvoyer au constat de terrain dont il procede (`constat_id`). Le
-registre 8 est passe en `1.3.0` quand la suite d'une detection est
-devenue un constat complet : position, precision, operateur, photos. Le
-registre 1 est passe en `1.2.0` avec l'amenagement : la periode et la
-possibilite que l'arrete ou l'agrement fixe entrent dans la chaine. Le
-registre 6 est passe en `1.3.0` avec les plants pointes : un type
-d'entree `plant`, et l'etat des plants porte par le controle. Les
-entrees ecrites sous `r6-1.2.0` gardent leur version, et leur hachage ne
-change pas. Le registre 9 est passe en `1.3.0` quand une espece a pu
-porter son `CD_NOM` de TAXREF ; les fiches anterieures, sans `cd_nom`,
-restent valides.
+registre 5 est passe en `1.4.0` avec les lots de coupe (`vente_id`,
+`classe_diametre_cm`, `date_exploitation`), le registre 7 en `1.2.0`
+avec l'essence de la vente (mission 180) ; les entrees anterieures
+gardent leur version et leur hachage. Le registre 8 est passe en `1.3.0`
+quand la suite d'une detection est devenue un constat complet :
+position, precision, operateur, photos. Le registre 1 est passe en
+`1.2.0` avec l'amenagement : la periode et la possibilite que l'arrete
+ou l'agrement fixe entrent dans la chaine. Le registre 6 est passe en
+`1.3.0` avec les plants pointes : un type d'entree `plant`, et l'etat
+des plants porte par le controle. Les entrees ecrites sous `r6-1.2.0`
+gardent leur version, et leur hachage ne change pas. Le registre 9 est
+passe en `1.3.0` quand une espece a pu porter son `CD_NOM` de TAXREF ;
+les fiches anterieures, sans `cd_nom`, restent valides.

@@ -64,7 +64,10 @@ tard ne ressemble pas a une correction de valeur.</p>
 <span>  coupon <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  observations <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  geometrie <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  constat_id <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  constat_id <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  vente_id <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  classe_diametre_cm <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  date_exploitation <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -118,6 +121,25 @@ sommier reste conforme.</p></dd>
 <dd><p>UUID du constat de terrain dont la coupe procede - la
 suite d'une detection, au registre 8 (facultatif). Voir
 <code><a href="sommier_produit_accidentel.html">sommier_produit_accidentel()</a></code>.</p></dd>
+
+
+<dt id="arg-vente-id">vente_id<a class="anchor" aria-label="anchor" href="#arg-vente-id"></a></dt>
+<dd><p><code>id</code> de l'entree de vente du registre 7 dont cette entree
+est un <strong>lot</strong> (facultatif). Exige <code>type_entree = "coupe_realisee"</code>, une
+<code>essence</code> et un <code>volume_m3</code> &gt; 0. <code><a href="sommier_ajouter.html">sommier_ajouter()</a></code> verifie que la vente
+existe, dans la meme foret, au registre 7.</p></dd>
+
+
+<dt id="arg-classe-diametre-cm">classe_diametre_cm<a class="anchor" aria-label="anchor" href="#arg-classe-diametre-cm"></a></dt>
+<dd><p>Classe de diametre du lot, en cm (facultatif,
+avec <code>vente_id</code>).</p></dd>
+
+
+<dt id="arg-date-exploitation">date_exploitation<a class="anchor" aria-label="anchor" href="#arg-date-exploitation"></a></dt>
+<dd><p>Date d'exploitation du lot (AAAA-MM-JJ),
+facultative : vide, le lot est vendu et non exploite. Elle s'inscrit le
+moment venu ; une correction de l'entree du lot (<code>corrige_id</code>) la porte,
+l'entree passee n'est jamais reecrite.</p></dd>
 
 </dl></div>
     <div class="section level2">

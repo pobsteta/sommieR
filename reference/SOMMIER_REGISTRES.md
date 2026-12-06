@@ -37,7 +37,7 @@ SOMMIER_REGISTRES
 #> 4        4        Infrastructures   A50D/Dbis   foret       TRUE
 #> 5        5      Coupes & récoltes    A50E/F/I   mixte       TRUE
 #> 6        6                Travaux A50J/Jbis/H   mixte       TRUE
-#> 7        7           Comptabilité        A50G   foret       TRUE
+#> 7        7           Comptabilité        A50G   mixte       TRUE
 #> 8        8     Évènements & faune      A50K/L   mixte       TRUE
 #> 9        9 Patrimoine remarquable     A50 r/*   mixte       TRUE
 ```

@@ -18,7 +18,10 @@ registre5_coupe(
   coupon = NULL,
   observations = NULL,
   geometrie = NULL,
-  constat_id = NULL
+  constat_id = NULL,
+  vente_id = NULL,
+  classe_diametre_cm = NULL,
+  date_exploitation = NULL
 )
 ```
 
@@ -73,6 +76,25 @@ registre5_coupe(
   UUID du constat de terrain dont la coupe procede - la suite d'une
   detection, au registre 8 (facultatif). Voir
   [`sommier_produit_accidentel()`](https://pobsteta.github.io/sommieR/reference/sommier_produit_accidentel.md).
+
+- vente_id:
+
+  `id` de l'entree de vente du registre 7 dont cette entree est un
+  **lot** (facultatif). Exige `type_entree = "coupe_realisee"`, une
+  `essence` et un `volume_m3` \> 0.
+  [`sommier_ajouter()`](https://pobsteta.github.io/sommieR/reference/sommier_ajouter.md)
+  verifie que la vente existe, dans la meme foret, au registre 7.
+
+- classe_diametre_cm:
+
+  Classe de diametre du lot, en cm (facultatif, avec `vente_id`).
+
+- date_exploitation:
+
+  Date d'exploitation du lot (AAAA-MM-JJ), facultative : vide, le lot
+  est vendu et non exploite. Elle s'inscrit le moment venu ; une
+  correction de l'entree du lot (`corrige_id`) la porte, l'entree passee
+  n'est jamais reecrite.
 
 ## Value
 

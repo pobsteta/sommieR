@@ -13,7 +13,9 @@
 
 - `coupe_realisee` : releve de la coupe effectivement exploitee. Aucun
   imprime du classeur ne la porte : une ligne d'A50F se reprend en
-  `martelage`, non en `coupe_realisee`.
+  `martelage`, non en `coupe_realisee`. C'est aussi le **lot** d'une
+  vente du registre 7 (`vente_id`) : une entree par lot, jamais imputee
+  a la balance de possibilite.
 
 ## Usage
 
