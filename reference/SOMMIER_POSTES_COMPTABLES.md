@@ -25,9 +25,22 @@ Les rubriques suivent les quatre blocs de l'imprime :
 - `travaux_entretien` : entretien des peuplements, des infrastructures,
   du tourisme, de la chasse et de la peche, exploitation en regie.
 
-- `travaux_neufs` : reboisement, equipement, tourisme.
+- `travaux_neufs` : reboisement, equipement, tourisme ; desserte et
+  equipements.
 
-- `autres_frais` : impots fonciers, frais de garderie, honoraires.
+- `autres_frais` : impots fonciers, frais de garderie, honoraires,
+  assurances, foncier.
+
+Trois postes dedies s'ajoutent aux dix-neuf de l'imprime (mission 179,
+lot 1 de la spec 076 de nemeton) : `assurances` et `foncier`
+(`autres_frais`), `desserte_equipements` (`travaux_neufs`). Le
+reboisement n'a pas de poste dedie : `reboisement` reste le seul poste,
+nemeton le compte en investissement durable (spec 076, Q9). Ils sont
+ajoutes a la fin : aucun poste existant ne change de sens ni de
+rubrique, donc aucune entree passee n'est touchee. Les anciennes
+ecritures (`autres_frais`, `equipement`, `reboisement`) restent valides
+; le classement fin en gestion ou investissement est celui du
+consommateur de l'export.
 
 `frais_garderie` ne concerne en pratique que la foret communale, et
 `bois_delivres` que l'affouage ; ils ne sont pas pour autant interdits
@@ -58,6 +71,9 @@ SOMMIER_POSTES_COMPTABLES
 #> 17           frais_garderie depense      autres_frais
 #> 18               honoraires depense      autres_frais
 #> 19             autres_frais depense      autres_frais
+#> 20               assurances depense      autres_frais
+#> 21     desserte_equipements depense     travaux_neufs
+#> 22                  foncier depense      autres_frais
 #>                                   libelle
 #> 1                    Bois vendus sur pied
 #> 2                           Bois faconnes
@@ -78,4 +94,7 @@ SOMMIER_POSTES_COMPTABLES
 #> 17                      Frais de garderie
 #> 18                             Honoraires
 #> 19                           Autres frais
+#> 20                             Assurances
+#> 21                Desserte et equipements
+#> 22                   Acquisition fonciere
 ```

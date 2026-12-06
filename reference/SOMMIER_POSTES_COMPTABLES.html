@@ -67,9 +67,20 @@ et ne peut donc pas le contredire.</p>
 peche, concessions).</p></li>
 <li><p><code>travaux_entretien</code> : entretien des peuplements, des infrastructures, du
 tourisme, de la chasse et de la peche, exploitation en regie.</p></li>
-<li><p><code>travaux_neufs</code> : reboisement, equipement, tourisme.</p></li>
-<li><p><code>autres_frais</code> : impots fonciers, frais de garderie, honoraires.</p></li>
-</ul><p><code>frais_garderie</code> ne concerne en pratique que la foret communale, et
+<li><p><code>travaux_neufs</code> : reboisement, equipement, tourisme ; desserte et
+equipements.</p></li>
+<li><p><code>autres_frais</code> : impots fonciers, frais de garderie, honoraires,
+assurances, foncier.</p></li>
+</ul><p>Trois postes dedies s'ajoutent aux dix-neuf de l'imprime (mission 179, lot 1
+de la spec 076 de nemeton) : <code>assurances</code> et <code>foncier</code> (<code>autres_frais</code>),
+<code>desserte_equipements</code> (<code>travaux_neufs</code>). Le reboisement n'a pas de poste
+dedie : <code>reboisement</code> reste le seul poste, nemeton le compte en
+investissement durable (spec 076, Q9). Ils sont ajoutes a la fin : aucun poste existant ne change
+de sens ni de rubrique, donc aucune entree passee n'est touchee. Les
+anciennes ecritures (<code>autres_frais</code>, <code>equipement</code>, <code>reboisement</code>) restent
+valides ; le classement fin en gestion ou investissement est celui du
+consommateur de l'export.</p>
+<p><code>frais_garderie</code> ne concerne en pratique que la foret communale, et
 <code>bois_delivres</code> que l'affouage ; ils ne sont pas pour autant interdits
 ailleurs. Le sommier enregistre ce qui advient : refuser a priori une
 ecriture parce qu'elle est inhabituelle rendrait le registre infidele.</p>
@@ -98,6 +109,9 @@ ecriture parce qu'elle est inhabituelle rendrait le registre infidele.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 17           frais_garderie depense      autres_frais</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 18               honoraires depense      autres_frais</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 19             autres_frais depense      autres_frais</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20               assurances depense      autres_frais</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21     desserte_equipements depense     travaux_neufs</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22                  foncier depense      autres_frais</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                   libelle</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1                    Bois vendus sur pied</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2                           Bois faconnes</span>
@@ -118,6 +132,9 @@ ecriture parce qu'elle est inhabituelle rendrait le registre infidele.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 17                      Frais de garderie</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 18                             Honoraires</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 19                           Autres frais</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20                             Assurances</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21                Desserte et equipements</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22                   Acquisition fonciere</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
