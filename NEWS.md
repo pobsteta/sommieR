@@ -1,4 +1,4 @@
-# sommieR 2026.11.2.9000 (en développement)
+# sommieR 2026.12.1 (2026-12-06)
 
 Export du paquet de flux vers nemeton (mission 182, lot 1 « Valeur & risque », spec 076,
 contrat des flux 1.0, annexe B n° 14).
