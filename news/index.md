@@ -1,5 +1,7 @@
 # Changelog
 
+## sommieR 2026.12.1.9000 (en développement)
+
 ## sommieR 2026.12.1 (2026-12-06)
 
 Export du paquet de flux vers nemeton (mission 182, lot 1 « Valeur &
