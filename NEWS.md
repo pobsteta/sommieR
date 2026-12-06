@@ -1,5 +1,18 @@
 # sommieR 2026.11.2.9000 (en développement)
 
+Export du paquet de flux vers nemeton (mission 182, lot 1 « Valeur & risque », spec 076,
+contrat des flux 1.0, annexe B n° 14).
+
+* **`sommier_exporter_flux(con, foret_id, chemin)`** écrit un *Frictionless Data Package* :
+  `flux.csv` (une ligne par entrée du registre 7, entrées corrigées comprises : `corrige_id`
+  dit laquelle remplace laquelle, le lecteur écarte la remplacée), `prelevements.csv` (les lots
+  du registre 5 liés à une vente ; l'en-tête seul sans lot), `correspondance_ugf.csv` et
+  `datapackage.json` (Table Schema, clés étrangères, objet `contrat` : version 1.0,
+  producteur, date d'export, forêt, monnaie EUR, `regime_tva` déclaré, `statut_foret` déduit
+  du régime). `tiers` n'est jamais exporté ; `essence` l'est telle que saisie, aucun code
+  n'est inventé ; `id_ugf` est le `numero_affichage` de l'unité de gestion. Aucune
+  dépendance à nemeton ; rien n'est écrit dans le registre.
+
 Essence, volume, lots de vente et date d'exploitation (mission 180, lot 1 « Valeur &
 risque » de nemeton, spec 076, annexe B n° 12). Champs ajoutés seulement : aucune
 entrée passée n'est réécrite, aucun hachage ne change.
