@@ -1,0 +1,88 @@
+# Export du paquet de flux vers nemeton (contrat 1.0)
+
+Ecrit, dans un repertoire, le paquet de fichiers que `nemeton` lit pour
+son bilan « Valeur & risque » (spec 076, contrat des flux 1.0, un
+*Frictionless Data Package*) :
+
+- `flux.csv` : une ligne par entree du registre 7 ;
+
+- `prelevements.csv` : une ligne par lot de bois d'une vente (registre
+  5, `vente_id`), l'en-tete seul s'il n'y en a pas ;
+
+- `correspondance_ugf.csv` : `ug_uuid` et `id_ugf` pour chaque unite de
+  gestion citee par un flux ou un lot ;
+
+- `datapackage.json` : le descripteur, avec les schemas de tables et
+  l'objet `contrat` (version, producteur, date d'export, foret, monnaie,
+  regime de TVA, statut de la foret).
+
+## Usage
+
+``` r
+sommier_exporter_flux(con, foret_id, chemin, exporte_le = Sys.time())
+```
+
+## Arguments
+
+- con:
+
+  Connexion DBI.
+
+- foret_id:
+
+  UUID de la foret.
+
+- chemin:
+
+  Repertoire de sortie, cree s'il n'existe pas. Les fichiers y sont
+  ecrits, en remplacant ceux du meme nom.
+
+- exporte_le:
+
+  Date-heure de l'export (defaut : maintenant), pour un export
+  reproductible en test.
+
+## Value
+
+Invisiblement, les chemins des fichiers ecrits (vecteur nomme `flux`,
+`prelevements`, `correspondance_ugf`, `datapackage`).
+
+## Details
+
+Le contrat est un paquet de fichiers, pas une API : `sommieR` exporte
+sans `nemeton`, qui ne depend pas de `sommieR`.
+
+**Toutes les entrees du registre 7 sont exportees**, y compris celles
+qu'une correction a remplacees : `corrige_id` dit laquelle remplace
+laquelle et le lecteur ecarte la remplacee (contrat § 6). Rien n'est
+corrige a l'export. L'`id_flux` est l'`id` de l'entree de sommier,
+stable d'un export a l'autre.
+
+**Lots.** Un lot est l'entree courante `coupe_realisee` du registre 5
+qui porte un `vente_id` ; son `id_prelevement` est l'`id` de cette
+entree. Si la vente a ete corrigee depuis, `id_flux` designe la vente
+courante (le lecteur ecarte la vente remplacee), pas celle que le lot
+citait.
+
+**`id_ugf`** vaut le `numero_affichage` de l'unite de gestion, seule cle
+lisible que le sommier connaisse ; la cle de l'inventaire est celle de
+l'appelant de `nemeton`, qui doit la faire coincider ou remplacer ce
+fichier. Il peut changer au fil des redecoupages (l'`ug_uuid`, jamais).
+
+**`statut_foret`** se deduit du regime : `privee` pour une foret privee,
+`publique` pour une foret domaniale ou communale. **`regime_tva`** est
+celui declare par
+[`foret_regime_tva_definir()`](https://pobsteta.github.io/sommieR/reference/foret_regime_tva_definir.md)
+(`inconnu` par defaut, jamais deduit).
+
+**`essence`** est exportee telle que saisie : le contrat attend un code
+a quatre lettres, et aucun code n'est invente ici. Une essence saisie en
+libelle libre n'a pas de prix cote lecteur tant que
+`correspondance_essences.csv` (non produite par cette version) ne la
+traduit pas. **`tiers`** n'est jamais exporte (donnee personnelle).
+
+## See also
+
+[`foret_regime_tva()`](https://pobsteta.github.io/sommieR/reference/foret_regime_tva.md),
+[`registre7_ecriture()`](https://pobsteta.github.io/sommieR/reference/registre7_ecriture.md),
+[`registre5_coupe()`](https://pobsteta.github.io/sommieR/reference/registre5_coupe.md)

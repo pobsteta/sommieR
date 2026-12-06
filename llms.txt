@@ -658,6 +658,8 @@ Imprimé A50G, budget prévisionnel et bilan financier.
   : Fixation du budget previsionnel
 - [`sommier_bilan_financier()`](https://pobsteta.github.io/sommieR/reference/sommier_bilan_financier.md)
   : Bilan financier (imprime A50G)
+- [`sommier_exporter_flux()`](https://pobsteta.github.io/sommieR/reference/sommier_exporter_flux.md)
+  : Export du paquet de flux vers nemeton (contrat 1.0)
 - [`sommier_execution_budgetaire()`](https://pobsteta.github.io/sommieR/reference/sommier_execution_budgetaire.md)
   : Execution budgetaire
 

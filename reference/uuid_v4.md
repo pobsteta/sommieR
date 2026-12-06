@@ -24,5 +24,5 @@ Un vecteur de caracteres.
 
 ``` r
 uuid_v4()
-#> [1] "15625b60-29c8-468e-bbee-1a86ccc85ab8"
+#> [1] "4bcdc78e-d7db-4fa9-8bc5-9797bb553bbe"
 ```

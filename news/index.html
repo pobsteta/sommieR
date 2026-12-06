@@ -40,7 +40,10 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2026.11.2.9000" id="sommier-20261129000-en-développement">sommieR 2026.11.2.9000 (en développement)<a class="anchor" aria-label="anchor" href="#sommier-20261129000-en-d%C3%A9veloppement"></a></h2>
-<p>Essence, volume, lots de vente et date d’exploitation (mission 180, lot 1 « Valeur &amp; risque » de nemeton, spec 076, annexe B n° 12). Champs ajoutés seulement : aucune entrée passée n’est réécrite, aucun hachage ne change.</p>
+<p>Export du paquet de flux vers nemeton (mission 182, lot 1 « Valeur &amp; risque », spec 076, contrat des flux 1.0, annexe B n° 14).</p>
+<ul><li>
+<strong><code>sommier_exporter_flux(con, foret_id, chemin)</code></strong> écrit un <em>Frictionless Data Package</em> : <code>flux.csv</code> (une ligne par entrée du registre 7, entrées corrigées comprises : <code>corrige_id</code> dit laquelle remplace laquelle, le lecteur écarte la remplacée), <code>prelevements.csv</code> (les lots du registre 5 liés à une vente ; l’en-tête seul sans lot), <code>correspondance_ugf.csv</code> et <code>datapackage.json</code> (Table Schema, clés étrangères, objet <code>contrat</code> : version 1.0, producteur, date d’export, forêt, monnaie EUR, <code>regime_tva</code> déclaré, <code>statut_foret</code> déduit du régime). <code>tiers</code> n’est jamais exporté ; <code>essence</code> l’est telle que saisie, aucun code n’est inventé ; <code>id_ugf</code> est le <code>numero_affichage</code> de l’unité de gestion. Aucune dépendance à nemeton ; rien n’est écrit dans le registre.</li>
+</ul><p>Essence, volume, lots de vente et date d’exploitation (mission 180, lot 1 « Valeur &amp; risque » de nemeton, spec 076, annexe B n° 12). Champs ajoutés seulement : aucune entrée passée n’est réécrite, aucun hachage ne change.</p>
 <ul><li>
 <strong>Essence de la vente</strong> : <code>registre7_ecriture(essence = )</code>, texte libre comme aux registres 5, 6 et 9 (l’export la traduira par <code>correspondance_essences.csv</code>). Le volume reste <code>quantite</code> en <code>m3</code>. Registre 7 en <code>r7-1.2.0</code>.</li>
 <li>

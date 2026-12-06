@@ -60,7 +60,7 @@ document.
 | **État de la chaîne** | intacte |
 | **Entrées** | 138 |
 | **Séquence de tête** | 138 |
-| **Empreinte de tête** | `ef3b4d43093c46953c31a25bbf4e85786701b6440558e27686c9decc46c06b43` |
+| **Empreinte de tête** | `4fe7d0a09e9c3e61829f178705a57d1a7d381a76d94ff82135f5520de2f09941` |
 
 ## 2 Provenance des écritures
 

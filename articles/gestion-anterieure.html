@@ -331,10 +331,10 @@ si le registre a bougé.</p>
 <code class="sourceCode R"><span><span class="va">verif</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sommier_verifier.html">sommier_verifier</a></span><span class="op">(</span><span class="va">con</span>, <span class="va">foret</span><span class="op">)</span></span>
 <span><span class="va">verif</span></span>
 <span><span class="co">#&gt; Verification de chaine - sommier</span></span>
-<span><span class="co">#&gt;   foret     : 6011fadb-21a7-4159-8eab-0a94b90ddff8</span></span>
+<span><span class="co">#&gt;   foret     : bf494239-da4e-4392-8a61-becfdc964771</span></span>
 <span><span class="co">#&gt;   entrees   : 138</span></span>
 <span><span class="co">#&gt;   seq tete  : 138</span></span>
-<span><span class="co">#&gt;   hash tete : ef3b4d43093c46953c31a25bbf4e85786701b6440558e27686c9decc46c06b43</span></span>
+<span><span class="co">#&gt;   hash tete : 4fe7d0a09e9c3e61829f178705a57d1a7d381a76d94ff82135f5520de2f09941</span></span>
 <span><span class="co">#&gt;   etat      : chaine intacte</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -2212,7 +2212,7 @@ GeoJSON n’exige rien de plus que PostGIS et s’ouvre sans rien installer
 <span><span class="va">export</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sommier_exporter_sig.html">sommier_exporter_sig</a></span><span class="op">(</span><span class="va">con</span>, <span class="va">foret</span>, <span class="va">couche</span>, format <span class="op">=</span> <span class="st">"geojson"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">export</span><span class="op">)</span></span>
 <span><span class="co">#&gt; List of 3</span></span>
-<span><span class="co">#&gt;  $ chemin               : chr "/tmp/Rtmp1aEvHR/file38ec427e889c.geojson"</span></span>
+<span><span class="co">#&gt;  $ chemin               : chr "/tmp/RtmptH9O7q/file3a2a63ec40ab.geojson"</span></span>
 <span><span class="co">#&gt;  $ n_unites             : int 3</span></span>
 <span><span class="co">#&gt;  $ unites_sans_geometrie: chr(0)</span></span></code></pre></div>
 <div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
@@ -2272,10 +2272,10 @@ base et sans le paquet qui l’a produit.</p>
 <span><span class="fu"><a href="../reference/sommier_exporter_manifeste.html">sommier_exporter_manifeste</a></span><span class="op">(</span><span class="va">con</span>, <span class="va">foret</span>, <span class="va">chemin</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sommier_verifier_manifeste.html">sommier_verifier_manifeste</a></span><span class="op">(</span><span class="va">chemin</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Verification de chaine - sommier</span></span>
-<span><span class="co">#&gt;   foret     : 6011fadb-21a7-4159-8eab-0a94b90ddff8</span></span>
+<span><span class="co">#&gt;   foret     : bf494239-da4e-4392-8a61-becfdc964771</span></span>
 <span><span class="co">#&gt;   entrees   : 138</span></span>
 <span><span class="co">#&gt;   seq tete  : 138</span></span>
-<span><span class="co">#&gt;   hash tete : ef3b4d43093c46953c31a25bbf4e85786701b6440558e27686c9decc46c06b43</span></span>
+<span><span class="co">#&gt;   hash tete : 4fe7d0a09e9c3e61829f178705a57d1a7d381a76d94ff82135f5520de2f09941</span></span>
 <span><span class="co">#&gt;   etat      : chaine intacte</span></span>
 <span><span class="co">#&gt;   reserve   : revocation des certificats non verifiee : CRL et OCSP demandent le reseau</span></span></code></pre></div>
 <p>Toute entrée modifiée, retirée ou insérée après coup invalide
