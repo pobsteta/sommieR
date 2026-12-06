@@ -75,6 +75,8 @@ sommier_ajouter <- function(con, entrees) {
       hash_prev <- empreinte_depuis_hex(tete$hash[[1L]])
     }
 
+    verifier_ventes_des_lots(con, foret_id, entrees)
+
     chainees <- sommier_chainer(entrees, seq_depart = seq_depart,
                                 hash_prev = hash_prev)
     df <- entrees_en_data_frame(chainees)

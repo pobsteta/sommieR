@@ -390,7 +390,7 @@ test_that("un produit accidentel s'inscrit depuis le constat, une fois", {
   expect_equal(p$exercice, 2026L)
   expect_equal(p$surface_ha, 0.8)
   expect_equal(p$constat_id, suite$id)
-  expect_equal(produit$schema_version, "r5-1.3.0")
+  expect_equal(produit$schema_version, "r5-1.4.0")
   coupe <- DBI::dbGetQuery(con, "SELECT constat_id::text AS c, volume_m3
                                    FROM v_coupe WHERE id = $1",
                            params = list(produit$id))

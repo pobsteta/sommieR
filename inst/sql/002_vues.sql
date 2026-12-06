@@ -71,7 +71,11 @@ SELECT
   -- v0.25.0 : le constat de terrain dont la coupe procede (un produit
   -- accidentel apres une detection confirmee). En fin de liste : CREATE OR
   -- REPLACE n'accepte une colonne nouvelle qu'apres les autres.
-  (e.payload ->> 'constat_id')::UUID           AS constat_id
+  (e.payload ->> 'constat_id')::UUID           AS constat_id,
+  -- Mission 180 : un lot d'une vente (registre 7) est une `coupe_realisee`
+  -- qui porte `vente_id` ; sa date d'exploitation s'inscrit par correction.
+  (e.payload ->> 'vente_id')::UUID             AS vente_id,
+  (e.payload ->> 'date_exploitation')::DATE    AS date_exploitation
 FROM v_entree_courante e
 LEFT JOIN LATERAL (
   SELECT (ST_Area(g.geom) / 10000)::NUMERIC AS surface_ha
@@ -224,6 +228,9 @@ WITH martele AS (
     ) AS volume_martele_m3,
     SUM(c.volume_m3) FILTER (
       WHERE c.type_entree = 'coupe_realisee'
+        -- Mission 180 : un lot (vente_id) detaille une vente ; le releve
+        -- sans vente_id porte le realise, sinon il serait compte deux fois.
+        AND c.vente_id IS NULL
     ) AS volume_realise_m3
   FROM v_coupe c
   GROUP BY c.foret_id, c.exercice

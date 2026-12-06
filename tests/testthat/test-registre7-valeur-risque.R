@@ -102,48 +102,75 @@ test_that("l'essence passe jusqu'a l'entree chainee et entre dans l'empreinte", 
   expect_false(identical(a[[1]]$hash, b[[1]]$hash))
 })
 
-test_that("une essence au mauvais format est refusee, le code a quatre lettres passe", {
-  # Choix prudent de la mission 178 (contrat § 3 : code d'essence a quatre
-  # lettres) ; un libelle de producteur passe par correspondance_essences.csv,
-  # il n'entre pas au registre. A confirmer par Pascal si le registre doit
-  # garder des libelles libres.
+test_that("l'essence est un texte libre, comme aux registres 5, 6 et 9", {
+  # Decision de l'orchestrateur (mission 180) : le registre garde le libelle du
+  # producteur ; l'export le traduit par correspondance_essences.csv (contrat).
   skip_sans_essence()
-  for (mauvais in c("QU", "QUPEX", "12AB", "QU PE", "quercus")) {
-    expect_error(
+  for (libre in c("QUPE", "Chene sessile", "chene", "Hetre / charme")) {
+    expect_equal(
       registre7_ecriture("bois_sur_pied", 2026, 1, quantite = 1, unite = "m3",
-                         essence = mauvais),
-      "essence", info = mauvais)
+                         essence = libre)$essence,
+      libre)
   }
-  expect_silent(registre7_ecriture("bois_sur_pied", 2026, 1, quantite = 1,
-                                   unite = "m3", essence = "QUPE"))
 })
 
-test_that("les lots d'une vente sont valides : volume > 0, essence presente", {
-  skip_if_not("lots" %in% names(formals(registre7_ecriture)),
-              "argument `lots` (mission 12) pas encore ajoute")
-  lot <- list(essence = "QUPE", volume_m3 = 10)
-  expect_silent(registre7_ecriture("bois_sur_pied", 2026, 1, quantite = 10,
-                                   unite = "m3", lots = list(lot)))
-  expect_error(registre7_ecriture("bois_sur_pied", 2026, 1, quantite = 10,
-                                  unite = "m3",
-                                  lots = list(list(essence = "QUPE", volume_m3 = 0))),
-               "volume_m3")
-  expect_error(registre7_ecriture("bois_sur_pied", 2026, 1, quantite = 10,
-                                  unite = "m3",
-                                  lots = list(list(volume_m3 = 10))),
-               "essence")
-  expect_error(registre7_ecriture("bois_sur_pied", 2026, 1, quantite = 10,
-                                  unite = "m3",
-                                  lots = list(modifyList(lot, list(date_exploitation = "12/05/2026")))),
-               "date_exploitation")
+test_that("un lot de vente est un lot du registre 5, lie a la vente par son id", {
+  # Decision de Pascal (mission 180) : les lots ne vivent pas dans l'ecriture de
+  # la vente (registre 7) mais au registre 5, une entree par lot.
+  vente <- "aaaaaaaa-bbbb-4ccc-8ddd-000000000001"
+  lot <- function(...) {
+    registre5_coupe("coupe_realisee", 2026, "vente sur pied", essence = "QUPE",
+                    volume_m3 = 10, vente_id = vente, ...)
+  }
+  expect_silent(lot())
+  expect_equal(lot()$vente_id, vente)
+  expect_equal(lot(classe_diametre_cm = 40,
+                   date_exploitation = "2026-05-20")$date_exploitation,
+               "2026-05-20")
+  expect_error(registre5_coupe("coupe_realisee", 2026, "v", volume_m3 = 0,
+                               essence = "QUPE", vente_id = vente), "volume_m3")
+  expect_error(registre5_coupe("coupe_realisee", 2026, "v", volume_m3 = 10,
+                               vente_id = vente), "essence")
+  expect_error(registre5_coupe("coupe_realisee", 2026, "v", volume_m3 = NA_real_,
+                               essence = "QUPE", vente_id = vente), "volume_m3")
+  expect_error(registre5_coupe("coupe_realisee", 2026, "v", volume_m3 = NULL,
+                               essence = "QUPE", vente_id = vente), "volume_m3")
+  expect_error(lot(date_exploitation = "12/05/2026"), "date_exploitation")
+  expect_error(registre5_coupe("martelage", 2026, "v", volume_m3 = 10,
+                               essence = "QUPE", vente_id = vente),
+               "coupe_realisee")
+  expect_error(registre5_coupe("coupe_realisee", 2026, "v", volume_m3 = 10,
+                               date_exploitation = "2026-05-20"), "vente_id")
+  expect_error(registre5_coupe("coupe_realisee", 2026, "v", volume_m3 = 10,
+                               essence = "QUPE", vente_id = "pas-un-uuid"),
+               "vente_id")
+})
+
+test_that("un lot ne change pas le payload d'une coupe sans lot", {
+  e <- registre5_coupe("martelage", 2026, "amelioration", volume_m3 = 100)
+  expect_false(any(c("vente_id", "classe_diametre_cm", "date_exploitation")
+                   %in% names(e)))
+})
+
+test_that("une vente du registre 7 se rattache a une unite de gestion, facultativement", {
+  e <- registre7_ecriture("bois_sur_pied", 2026, 100, quantite = 3, unite = "m3")
+  avec <- sommier_entree(FORET_TEST, 7L, "2026-03-01", "a1", e, ug_uuid = UG_TEST,
+                         date_saisie = "2026-08-18T10:00:00Z")
+  sans <- sommier_entree(FORET_TEST, 7L, "2026-03-01", "a1", e,
+                         date_saisie = "2026-08-18T10:00:00Z")
+  expect_equal(avec$ug_uuid, UG_TEST)
+  expect_null(sans$ug_uuid)
+  expect_true(sommier_verifier_chaine(sommier_chainer(list(avec, sans)))$valide)
 })
 
 test_that("la version de schema du registre 7 est bien formee et ne recule pas", {
   v <- SOMMIER_SCHEMA_VERSIONS[["7"]]
   expect_match(v, "^r7-\\d+\\.\\d+\\.\\d+$")
   # r7-1.1.0 est la version des entrees deja ecrites : ajouter `essence` la
-  # fait monter (mineure), jamais reculer.
-  expect_gte(numeric_version(sub("^r7-", "", v)), numeric_version("1.1.0"))
+  # fait monter (mineure, 1.2.0), jamais reculer.
+  expect_gte(numeric_version(sub("^r7-", "", v)), numeric_version("1.2.0"))
+  expect_gte(numeric_version(sub("^r5-", "", SOMMIER_SCHEMA_VERSIONS[["5"]])),
+             numeric_version("1.4.0"))
 })
 
 test_that("une chaine deja ecrite (r7-1.1.0, sans essence) se verifie encore", {

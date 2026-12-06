@@ -1,5 +1,31 @@
 # sommieR 2026.11.2.9000 (en développement)
 
+Essence, volume, lots de vente et date d'exploitation (mission 180, lot 1 « Valeur &
+risque » de nemeton, spec 076, annexe B n° 12). Champs ajoutés seulement : aucune
+entrée passée n'est réécrite, aucun hachage ne change.
+
+* **Essence de la vente** : `registre7_ecriture(essence = )`, texte libre comme aux
+  registres 5, 6 et 9 (l'export la traduira par `correspondance_essences.csv`).
+  Le volume reste `quantite` en `m3`. Registre 7 en `r7-1.2.0`.
+* **Rattachement à une unité de gestion** : le registre 7 passe à l'échelle `mixte` ;
+  `sommier_entree(ug_uuid = )` accepte une unité de gestion, facultative. Sans elle,
+  l'écriture reste à l'échelle de la forêt, comme toutes les écritures passées.
+* **Lots de coupe au registre 5**, jamais dans l'écriture de la vente : une entrée
+  `coupe_realisee` par lot, liée à la vente par `vente_id` (l'`id` de l'entrée du
+  registre 7), avec `classe_diametre_cm` et `date_exploitation` facultatifs
+  (`registre5_coupe()`, registre 5 en `r5-1.4.0`). Un lot exige une essence et un
+  volume > 0 ; `sommier_ajouter()` vérifie que la vente existe, au registre 7 de la
+  même forêt, et que son poste est `bois_sur_pied`, `bois_faconnes` ou `bois_delivres`
+  (un lot vers une dépense est refusé). `v_coupe` expose `vente_id` et `date_exploitation` ; un lot
+  n'entre pas dans `volume_realise_m3` de `v_balance_possibilite` (le relevé sans
+  `vente_id` porte le réalisé). La date d'exploitation s'inscrit le moment venu, par correction du lot
+  (`corrige_id`) : l'entrée passée n'est jamais réécrite. Le lot ne compte pas dans la
+  balance de possibilité (`coupe_realisee`).
+* **Sens de `date_evenement`** au registre 7 : la date de la pièce comptable (titre de
+  recette, facture, mandat), ni le paiement ni l'exploitation ; pour un `bois_delivres`,
+  la date de délivrance. Le montant d'un `bois_delivres` est la taxe d'affouage
+  encaissée (0 si gratuit), le volume délivré va en `quantite` (m3). Documenté dans `?registre7_ecriture`.
+
 Postes dédiés du registre 7 (mission 179, lot 1 « Valeur & risque » de nemeton, spec 076,
 annexe B n° 11) : `SOMMIER_POSTES_COMPTABLES` gagne trois lignes, `assurances`
 et `foncier` (rubrique `autres_frais`), `desserte_equipements` (rubrique

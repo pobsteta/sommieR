@@ -14,7 +14,8 @@ registre7_ecriture(
   tiers = NULL,
   reference = NULL,
   dispositif_fiscal = NULL,
-  observations = NULL
+  observations = NULL,
+  essence = NULL
 )
 }
 \arguments{
@@ -39,6 +40,12 @@ facture, de mandat (facultatif).}
 (facultatif, foret privee).}
 
 \item{observations}{Observations libres (facultatif).}
+
+\item{essence}{Essence de la vente (facultatif), en texte libre comme aux
+registres 5, 6 et 9 : l'export la traduit en code a quatre lettres par
+\code{correspondance_essences.csv}. Ecrite avec \code{quantite} et \code{unite = "m3"},
+elle donne le volume vendu par essence. Absente des ecritures passees,
+dont le payload et l'empreinte ne changent pas.}
 }
 \value{
 Une liste nommee, prete a etre passee a \code{\link[=sommier_entree]{sommier_entree()}}.
@@ -60,6 +67,28 @@ qu'il designe une personne physique. Le champ est facultatif, et il doit
 etre omis lorsqu'il n'est pas necessaire : une entree de sommier ne
 s'efface pas, l'append-only s'appliquant aussi aux donnees personnelles
 qu'on y aurait mises sans besoin.
+
+\strong{Sens de \code{date_evenement}} (a fixer a l'ecriture, \code{sommier_entree()}) : la
+date de la \strong{piece comptable} - titre de recette, facture ou mandat, celle
+que porte \code{reference} -, non la date du paiement ni celle de l'exploitation ;
+pour un \code{bois_delivres}, la \strong{date de delivrance}.
+Elle fixe la periode d'un bilan et l'annee de deflation ; elle reste
+dans l'\code{exercice}. La date d'exploitation d'un lot de bois s'inscrit sur le
+lot (registre 5, \code{\link[=registre5_coupe]{registre5_coupe()}}), pas ici.
+
+\strong{Montant d'un \code{bois_delivres}} : la taxe d'affouage \strong{encaissee} (contrat
+1.0 de nemeton), \code{0} si la delivrance est gratuite ; le bois delivre n'est
+pas valorise en nature. Son volume va dans \code{quantite} (m3).
+
+\strong{Rattachement a une unite de gestion.} Le registre 7 est a l'echelle
+\code{"mixte"} : \code{sommier_entree(..., ug_uuid = )} accepte une unite de gestion,
+facultative ; sans elle l'ecriture reste a l'echelle de la foret, comme
+toutes les ecritures passees.
+
+\strong{Lots.} Une vente de bois sur pied ou faconne se detaille en lots au
+registre 5 : une entree \code{coupe_realisee} par lot, liee a la vente par
+\code{vente_id} (l'\code{id} de l'entree du registre 7), voir \code{\link[=registre5_coupe]{registre5_coupe()}}. Le
+poste de la vente est \code{bois_sur_pied}, \code{bois_faconnes} ou \code{bois_delivres}.
 }
 \examples{
 registre7_ecriture(
