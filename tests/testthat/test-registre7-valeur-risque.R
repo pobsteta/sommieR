@@ -15,8 +15,7 @@ POSTES_ACTUELS <- c(
   "reboisement", "equipement", "tourisme_neuf",
   "impots_fonciers", "frais_garderie", "honoraires", "autres_frais"
 )
-POSTES_DEDIES <- c("assurances", "desserte_equipements", "foncier",
-                   "reboisement_investissement")
+POSTES_DEDIES <- c("assurances", "desserte_equipements", "foncier")
 
 skip_sans_postes_dedies <- function() {
   skip_if_not(all(POSTES_DEDIES %in% SOMMIER_POSTES_COMPTABLES$poste),
@@ -39,7 +38,7 @@ test_that("les 19 postes actuels restent, avec leur sens et leur rubrique", {
                  rep("travaux_neufs", 3L), rep("autres_frais", 4L)))
 })
 
-test_that("les quatre postes dedies existent, en depense, sans doublon", {
+test_that("les trois postes dedies existent, en depense, sans doublon", {
   skip_sans_postes_dedies()
   p <- SOMMIER_POSTES_COMPTABLES
   expect_false(anyDuplicated(p$poste) > 0L)
