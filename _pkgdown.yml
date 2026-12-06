@@ -342,11 +342,14 @@ reference:
       Forêts, unités de gestion à identifiant stable, filiation et exercices.
     contents:
     - foret_creer
+    - foret_regime_tva
+    - foret_regime_tva_definir
     - ug_creer
     - ug_lire
     - ug_scinder
     - ug_fusionner
     - SOMMIER_REGIMES
+    - SOMMIER_REGIMES_TVA
 
   - title: "Aménagement et balance de possibilité"
     desc: >
