@@ -313,3 +313,350 @@ test_that("le lecteur de nemeton ecarte l'entree corrigee, seule la courante com
   expect_false(p$ids[1] %in% flux$id_flux)
   expect_true(p$ids[4] %in% flux$id_flux)
 })
+
+# ---------------------------------------------------------------------------
+# Reprise de la mission 178 (relecture de la PR 95) : Table Schema, lots,
+# regime de TVA, affouage. Sources : contrat-flux.md 1.0 rev. 4 (§ 1, 3, 4, 5, 7).
+#
+# NOMS A CONFIRMER (choix prudents, reversibles, une constante ou un argument) :
+# * lots d'une vente : argument `lots` de `registre7_ecriture()`, liste de
+#   listes (`essence`, `volume_m3`, `classe_diametre_cm`, `date_exploitation`) ;
+# * regime de TVA : argument `regime_tva` de `foret_creer()`.
+# `ug_uuid` au registre 7 : volontairement non teste (question ouverte, Pascal).
+# ---------------------------------------------------------------------------
+
+skip_sans_lots <- function() {
+  skip_if_not("lots" %in% names(formals(registre7_ecriture)),
+              "argument `lots` de registre7_ecriture() pas encore ajoute (mission 12)")
+}
+
+skip_sans_regime_tva <- function() {
+  skip_if_not("regime_tva" %in% names(formals(foret_creer)),
+              "argument `regime_tva` de foret_creer() pas encore ajoute (mission 13)")
+}
+
+ressource <- function(dp, nom) {
+  for (r in dp$resources) if (identical(r$name, nom)) return(r)
+  NULL
+}
+
+champ_schema <- function(res, nom) {
+  for (f in res$schema$fields) if (identical(f$name, nom)) return(f)
+  NULL
+}
+
+est_requis <- function(f) isTRUE(f$constraints$required)
+
+# Foret avec une vente a deux lots.
+foret_lots <- function(con, regime = "communal") {
+  foret <- foret_creer(con, "Foret des lots", regime, surface_ha = 80)
+  mk <- function(payload, date, id) {
+    sommier_ajouter(con, sommier_entree(
+      foret_id = foret, registre = 7L, date_evenement = date,
+      auteur = "agent-01", payload = payload, id = id))
+  }
+  ids <- sprintf("bbbbbbbb-bbbb-4ccc-8ddd-%012d", 1:2)
+  mk(registre7_ecriture(
+    "bois_sur_pied", 2026, 18400, quantite = 320, unite = "m3",
+    essence = "QUPE",
+    lots = list(
+      list(essence = "QUPE", volume_m3 = 200, classe_diametre_cm = 40,
+           date_exploitation = "2026-05-20"),
+      list(essence = "QUPE", volume_m3 = 120, classe_diametre_cm = 50))),
+    "2026-03-12", ids[1])
+  list(foret = foret, ids = ids)
+}
+
+paquet_lots <- function(env = parent.frame()) {
+  con <- sauter_sans_base()
+  withr::defer(DBI::dbDisconnect(con), envir = env)
+  sommier_init_schema(con)
+  f <- foret_lots(con)   # vente a deux lots ; l'affouage a son propre test
+  dossier <- withr::local_tempdir(.local_envir = env)
+  exporter_flux(con, f$foret, dossier)
+  c(f, list(con = con, dossier = dossier,
+            flux = lire_csv(file.path(dossier, "flux.csv")),
+            dp = jsonlite::read_json(file.path(dossier, "datapackage.json"))))
+}
+
+# --- Table Schema ----------------------------------------------------------
+
+test_that("flux et prelevements sont des ressources nommees ; flux a une cle primaire id_flux", {
+  skip_sans_export()
+  p <- paquet_flux()
+  noms <- vapply(p$dp$resources, function(r) r$name, character(1))
+  expect_true(all(c("flux", "prelevements") %in% noms))
+  expect_false(anyDuplicated(noms) > 0L)
+  expect_true(all(noms %in% c("flux", "prelevements", "correspondance_ugf",
+                              "correspondance_essences")))
+  expect_equal(ressource(p$dp, "flux")$path, "flux.csv")
+  expect_equal(ressource(p$dp, "prelevements")$path, "prelevements.csv")
+  expect_equal(unlist(ressource(p$dp, "flux")$schema$primaryKey), "id_flux")
+})
+
+test_that("flux : champs, types et required conformes au contrat", {
+  skip_sans_export()
+  p <- paquet_flux()
+  res <- ressource(p$dp, "flux")
+  attendu <- list(          # nom = c(type, required)
+    id_flux = c("string", TRUE), corrige_id = c("string", FALSE),
+    reprise = c("boolean", FALSE), ndp = c("integer", FALSE),
+    poste = c("string", TRUE), sens = c("string", TRUE),
+    rubrique = c("string", FALSE), date_evenement = c("date", TRUE),
+    exercice = c("integer", TRUE), montant_eur = c("number", TRUE),
+    quantite = c("number", FALSE), unite = c("string", FALSE),
+    essence = c("string", FALSE), ug_uuid = c("string", FALSE),
+    reference = c("string", FALSE), libelle = c("string", FALSE),
+    dispositif_fiscal = c("string", FALSE)
+  )
+  noms <- vapply(res$schema$fields, function(f) f$name, character(1))
+  # Chaque colonne du CSV est declaree, dans l'ordre du CSV.
+  expect_equal(noms, names(p$flux))
+  for (n in noms) {
+    f <- champ_schema(res, n)
+    expect_true(n %in% names(attendu), info = paste("champ hors contrat :", n))
+    expect_equal(f$type, attendu[[n]][[1]], info = n)
+    expect_equal(est_requis(f), attendu[[n]][[2]] == "TRUE", info = n)
+  }
+  expect_false("tiers" %in% noms)
+})
+
+test_that("flux : bornes de montant_eur, quantite, ndp et exercice dans le schema", {
+  skip_sans_export()
+  res <- ressource(paquet_flux()$dp, "flux")
+  expect_gte(champ_schema(res, "montant_eur")$constraints$minimum, 0)
+  expect_gte(champ_schema(res, "quantite")$constraints$minimum, 0)
+  expect_gte(champ_schema(res, "ndp")$constraints$minimum, 0)
+  expect_equal(champ_schema(res, "exercice")$constraints$minimum, 1500)
+  expect_equal(champ_schema(res, "exercice")$constraints$maximum, 2999)
+})
+
+test_that("enum de sens, de poste et de dispositif_fiscal", {
+  skip_sans_export()
+  res <- ressource(paquet_flux()$dp, "flux")
+  expect_setequal(unlist(champ_schema(res, "sens")$constraints$enum),
+                  c("recette", "depense"))
+  expect_setequal(unlist(champ_schema(res, "poste")$constraints$enum),
+                  SOMMIER_POSTES_COMPTABLES$poste)
+  expect_setequal(unlist(champ_schema(res, "dispositif_fiscal")$constraints$enum),
+                  SOMMIER_DISPOSITIFS_FISCAUX)
+})
+
+test_that("prelevements : champs, types et required conformes au contrat", {
+  skip_sans_export()
+  res <- ressource(paquet_flux()$dp, "prelevements")
+  attendu <- list(
+    id_prelevement = c("string", TRUE), id_flux = c("string", FALSE),
+    essence = c("string", TRUE), classe_diametre_cm = c("number", FALSE),
+    volume_m3 = c("number", TRUE), date_exploitation = c("date", FALSE),
+    ug_uuid = c("string", FALSE)
+  )
+  noms <- vapply(res$schema$fields, function(f) f$name, character(1))
+  expect_equal(noms, names(attendu))
+  for (n in noms) {
+    f <- champ_schema(res, n)
+    expect_equal(f$type, attendu[[n]][[1]], info = n)
+    expect_equal(est_requis(f), attendu[[n]][[2]] == "TRUE", info = n)
+  }
+  expect_equal(unlist(res$schema$primaryKey), "id_prelevement")
+})
+
+test_that("cles etrangeres : lot -> flux, ug_uuid -> correspondance_ugf", {
+  skip_sans_export()
+  p <- paquet_flux()
+  noms <- vapply(p$dp$resources, function(r) r$name, character(1))
+  cle <- function(res, champ) {
+    for (k in res$schema$foreignKeys) {
+      if (identical(unlist(k$fields), champ)) return(k)
+    }
+    NULL
+  }
+  k <- cle(ressource(p$dp, "prelevements"), "id_flux")
+  expect_false(is.null(k))
+  expect_equal(k$reference$resource, "flux")
+  expect_equal(unlist(k$reference$fields), "id_flux")
+  # `ug_uuid` -> correspondance_ugf : exige des que la ressource est declaree ;
+  # une cle vers une ressource non declaree serait un descripteur invalide.
+  for (nom in c("flux", "prelevements")) {
+    k <- cle(ressource(p$dp, nom), "ug_uuid")
+    if ("correspondance_ugf" %in% noms) {
+      expect_false(is.null(k), info = nom)
+      expect_equal(k$reference$resource, "correspondance_ugf", info = nom)
+      expect_equal(unlist(k$reference$fields), "ug_uuid", info = nom)
+    } else {
+      expect_true(is.null(k), info = nom)
+    }
+  }
+})
+
+test_that("correspondance_ugf, si declaree : name, champs required, cle primaire ug_uuid", {
+  skip_sans_export()
+  p <- paquet_flux()
+  res <- ressource(p$dp, "correspondance_ugf")
+  skip_if(is.null(res), "correspondance_ugf non declaree : aucun ug_uuid a rattacher")
+  expect_equal(res$path, "correspondance_ugf.csv")
+  expect_equal(vapply(res$schema$fields, function(f) f$name, character(1)),
+               c("ug_uuid", "id_ugf"))
+  expect_true(all(vapply(res$schema$fields, est_requis, logical(1))))
+  expect_equal(unlist(res$schema$primaryKey), "ug_uuid")
+})
+
+# --- prelevements.csv ------------------------------------------------------
+
+test_that("sans lot, prelevements.csv existe avec son en-tete seul", {
+  skip_sans_export()
+  p <- paquet_flux()
+  chemin <- file.path(p$dossier, "prelevements.csv")
+  expect_true(file.exists(chemin))
+  expect_equal(readLines(chemin, encoding = "UTF-8"),
+               "id_prelevement,id_flux,essence,classe_diametre_cm,volume_m3,date_exploitation,ug_uuid")
+})
+
+test_that("les lots d'une vente sont exportes, relies a la vente, avec volume et date", {
+  skip_sans_export()
+  skip_sans_lots()
+  p <- paquet_lots()
+  lots <- lire_csv(file.path(p$dossier, "prelevements.csv"))
+  expect_equal(names(lots), c("id_prelevement", "id_flux", "essence",
+                              "classe_diametre_cm", "volume_m3",
+                              "date_exploitation", "ug_uuid"))
+  expect_equal(nrow(lots), 2L)
+  expect_false(anyDuplicated(lots$id_prelevement) > 0L)
+  expect_true(all(nzchar(lots$id_prelevement)))
+  # Lien vente <-> lot : id_flux = entree de la vente, presente dans flux.csv.
+  expect_true(all(lots$id_flux == p$ids[1]))
+  expect_true(all(lots$id_flux %in% p$flux$id_flux))
+  expect_true(all(as.numeric(lots$volume_m3) > 0))
+  expect_equal(sum(as.numeric(lots$volume_m3)), 320)       # = quantite de la vente
+  expect_true(all(lots$essence == "QUPE"))
+  # Date d'exploitation : ISO si exploite, vide sinon (= non exploite).
+  expect_setequal(lots$date_exploitation, c("2026-05-20", ""))
+  expect_equal(lots$volume_m3[lots$date_exploitation == ""], "120")
+  expect_equal(lots$classe_diametre_cm[lots$date_exploitation == ""], "50")
+})
+
+test_that("la vente porte son essence et son volume dans flux.csv", {
+  skip_sans_export()
+  skip_sans_lots()
+  p <- paquet_lots()
+  v <- p$flux[p$flux$id_flux == p$ids[1], ]
+  expect_equal(v$essence, "QUPE")
+  expect_equal(as.numeric(v$quantite), 320)
+  expect_equal(v$unite, "m3")
+})
+
+test_that("le lecteur de nemeton accepte les lots, sans avertissement de volume", {
+  skip_sans_export()
+  skip_sans_lots()
+  skip_if_not_installed("nemeton")
+  skip_if_not("lire_paquet_flux" %in% getNamespaceExports("nemeton"),
+              "lire_paquet_flux absent de cette version de nemeton")
+  p <- paquet_lots()
+  avertissements <- character(0)
+  lu <- withCallingHandlers(
+    nemeton::lire_paquet_flux(p$dossier),
+    warning = function(w) {
+      avertissements <<- c(avertissements, class(w))
+      invokeRestart("muffleWarning")
+    })
+  expect_false("nemeton_vr_contrat_volume_incoherent" %in% avertissements)
+  expect_false("nemeton_vr_contrat_lot_hors_vente" %in% avertissements)
+  expect_equal(nrow(lu$prelevements), 2L)
+})
+
+# --- Regime de TVA par foret ------------------------------------------------
+
+test_that("le regime de TVA declare par la foret est porte dans le descripteur", {
+  skip_sans_export()
+  skip_sans_regime_tva()
+  con <- sauter_sans_base()
+  withr::defer(DBI::dbDisconnect(con))
+  sommier_init_schema(con)
+  for (valeur in c("ht", "ttc", "inconnu")) {
+    foret <- foret_creer(con, paste("Foret", valeur), "privee", surface_ha = 5,
+                         regime_tva = valeur)
+    dossier <- withr::local_tempdir()
+    exporter_flux(con, foret, dossier)
+    dp <- jsonlite::read_json(file.path(dossier, "datapackage.json"))
+    expect_equal(dp$contrat$regime_tva, valeur)
+  }
+})
+
+test_that("une foret sans declaration est en regime_tva inconnu", {
+  skip_sans_export()
+  skip_sans_regime_tva()
+  con <- sauter_sans_base()
+  withr::defer(DBI::dbDisconnect(con))
+  sommier_init_schema(con)
+  foret <- foret_creer(con, "Foret sans declaration", "privee", surface_ha = 5)
+  dossier <- withr::local_tempdir()
+  exporter_flux(con, foret, dossier)
+  dp <- jsonlite::read_json(file.path(dossier, "datapackage.json"))
+  expect_equal(dp$contrat$regime_tva, "inconnu")
+})
+
+test_that("un regime de TVA hors liste est refuse, casse comprise", {
+  skip_sans_regime_tva()
+  con <- sauter_sans_base()
+  withr::defer(DBI::dbDisconnect(con))
+  sommier_init_schema(con)
+  for (mauvais in c("HT", "TTC", "exonere", "")) {
+    expect_error(
+      foret_creer(con, "Foret refusee", "privee", surface_ha = 5,
+                  regime_tva = mauvais),
+      "regime_tva", info = mauvais)
+  }
+})
+
+test_that("regime ht : le lecteur de nemeton ne signale plus la TVA inconnue", {
+  skip_sans_export()
+  skip_sans_regime_tva()
+  skip_if_not_installed("nemeton")
+  skip_if_not("lire_paquet_flux" %in% getNamespaceExports("nemeton"),
+              "lire_paquet_flux absent de cette version de nemeton")
+  con <- sauter_sans_base()
+  withr::defer(DBI::dbDisconnect(con))
+  sommier_init_schema(con)
+  foret <- foret_creer(con, "Foret HT", "privee", surface_ha = 5,
+                       regime_tva = "ht")
+  sommier_ajouter(con, sommier_entree(
+    foret_id = foret, registre = 7L, date_evenement = "2026-03-01",
+    auteur = "agent-01", payload = registre7_ecriture("impots_fonciers", 2026, 100)))
+  dossier <- withr::local_tempdir()
+  exporter_flux(con, foret, dossier)
+  classes <- character(0)
+  withCallingHandlers(
+    nemeton::lire_paquet_flux(dossier),
+    warning = function(w) {
+      classes <<- c(classes, class(w))
+      invokeRestart("muffleWarning")
+    })
+  expect_false("nemeton_vr_tva_inconnue" %in% classes)
+})
+
+# --- Affouage (bois_delivres) ----------------------------------------------
+
+test_that("bois_delivres : montant = taxe d'affouage encaissee, volume delivre en m3, date de delivrance", {
+  skip_sans_export()
+  con <- sauter_sans_base()
+  withr::defer(DBI::dbDisconnect(con))
+  sommier_init_schema(con)
+  foret <- foret_creer(con, "Foret d'affouage", "communal", surface_ha = 80)
+  id <- "cccccccc-bbbb-4ccc-8ddd-000000000001"
+  sommier_ajouter(con, sommier_entree(
+    foret_id = foret, registre = 7L, date_evenement = "2026-06-01",
+    auteur = "agent-01", id = id,
+    payload = registre7_ecriture("bois_delivres", 2026, 450, quantite = 30,
+                                 unite = "m3")))
+  dossier <- withr::local_tempdir()
+  exporter_flux(con, foret, dossier)
+  flux <- lire_csv(file.path(dossier, "flux.csv"))
+  a <- flux[flux$id_flux == id, ]
+  expect_equal(a$poste, "bois_delivres")
+  expect_equal(a$sens, "recette")
+  expect_equal(as.numeric(a$montant_eur), 450)      # taxe encaissee, pas une valeur estimee
+  expect_equal(as.numeric(a$quantite), 30)          # volume delivre
+  expect_equal(a$unite, "m3")
+  expect_equal(a$date_evenement, "2026-06-01")      # date de delivrance
+  expect_equal(a$exercice, "2026")
+})
