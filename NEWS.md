@@ -9,6 +9,19 @@ et `foncier` (rubrique `autres_frais`), `desserte_equipements` (rubrique
 passée n'est touchée, aucun hachage ne change. Les vues et `sommier_bilan_financier()`
 rangent les nouveaux postes par rubrique, sans changement de SQL.
 
+Le régime de TVA est déclaré par forêt (mission 181 ; spec 076 de nemeton, annexe B
+n° 13, contrat d'échange des flux 1.0 § 2). Aucune rupture : une colonne ajoutée,
+aucune entrée du registre touchée, aucun hachage modifié.
+
+- **`foret.regime_tva`** (`inst/sql/006_regime_tva.sql`, ajout seul, posé par
+  `sommier_init_schema()`) : `ht`, `ttc` ou `inconnu`, `inconnu` par défaut. Les forêts
+  déjà en base reçoivent `inconnu` : le régime n'est jamais déduit.
+- **API** : `foret_creer(regime_tva = "inconnu")`, `foret_regime_tva()`,
+  `foret_regime_tva_definir()` et la constante `SOMMIER_REGIMES_TVA`. Toute autre valeur
+  (casse comprise) est refusée, côté R et par la base.
+- Le descripteur du paquet de flux (`datapackage.json`, `contrat.regime_tva`) relira
+  cette valeur ; l'export lui-même est une autre mission.
+
 La position mesurée de chaque contrôle de placette de Surculus est gardée au
 registre, lue à l'import de la tournée et exposée par `v_controle_plantation`
 (mission 052 ; brief de Surculus du 2026-10-22 et complément du 2026-11-02, déposé

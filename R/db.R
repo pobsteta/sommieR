@@ -14,6 +14,7 @@ sommier_init_schema <- function(con, vues = TRUE) {
   # par 001, et 002 declare des vues qui s'appuient dessus.
   fichiers <- c("001_schema.sql", "003_geometrie.sql",
                 "004_certificat_visa.sql", "005_unicite_plant.sql",
+                "006_regime_tva.sql",
                 if (isTRUE(vues)) "002_vues.sql")
   for (f in fichiers) {
     chemin <- system.file("sql", f, package = "sommieR")
@@ -68,6 +69,9 @@ sommier_revoquer_mutations <- function(con, role = "nemeton_app") {
 #'   forestier - sans objet en foret privee.
 #' @param surface_ha Surface en hectares (facultatif).
 #' @param id UUID a affecter ; genere si absent.
+#' @param regime_tva Regime de TVA declare pour la foret : l'un de
+#'   [SOMMIER_REGIMES_TVA] (`"ht"`, `"ttc"`, `"inconnu"`). Defaut `"inconnu"` :
+#'   il n'est jamais deduit. Se corrige par [foret_regime_tva_definir()].
 #' @return L'UUID de la foret creee.
 #'
 #' @export
@@ -75,9 +79,11 @@ foret_creer <- function(con, nom, regime,
                         proprietaire = NULL,
                         date_application_regime_forestier = NULL,
                         surface_ha = NULL,
-                        id = uuid_v4()) {
+                        id = uuid_v4(),
+                        regime_tva = "inconnu") {
   id <- valider_uuid(id, "id")
   regime <- valider_choix(regime, "regime", SOMMIER_REGIMES)
+  regime_tva <- valider_choix(regime_tva, "regime_tva", SOMMIER_REGIMES_TVA)
   if (regime == "privee" && !est_vide(date_application_regime_forestier)) {
     stop("Le regime forestier ne s'applique pas en foret privee : ",
          "`date_application_regime_forestier` doit rester NULL.", call. = FALSE)
@@ -85,19 +91,70 @@ foret_creer <- function(con, nom, regime,
   DBI::dbExecute(
     con,
     "INSERT INTO foret (id, nom, regime, proprietaire,
-                        date_application_regime_forestier, surface_ha)
+                        date_application_regime_forestier, surface_ha,
+                        regime_tva)
      VALUES ($1, $2, $3, NULLIF($4, ''), NULLIF($5, '')::date,
-             NULLIF($6, '')::numeric)",
+             NULLIF($6, '')::numeric, $7)",
     params = list(
       id, valider_texte(nom, "nom"), regime,
       texte_ou_vide(proprietaire),
       if (est_vide(date_application_regime_forestier)) ""
       else format_date(date_application_regime_forestier, "date_application_regime_forestier"),
       if (est_vide(surface_ha)) ""
-      else as.character(valider_nombre(surface_ha, "surface_ha", min = 0))
+      else as.character(valider_nombre(surface_ha, "surface_ha", min = 0)),
+      regime_tva
     )
   )
   id
+}
+
+#' Regime de TVA declare d'une foret
+#'
+#' Lit le regime declare (`"ht"`, `"ttc"` ou `"inconnu"`). C'est lui que
+#' l'export des flux porte dans le descripteur du paquet.
+#'
+#' @param con Connexion DBI.
+#' @param foret_id UUID de la foret.
+#' @return Une chaine : l'un de [SOMMIER_REGIMES_TVA].
+#'
+#' @export
+foret_regime_tva <- function(con, foret_id) {
+  foret_id <- valider_uuid(foret_id, "foret_id")
+  res <- DBI::dbGetQuery(
+    con, "SELECT regime_tva FROM foret WHERE id = $1", params = list(foret_id)
+  )
+  if (nrow(res) != 1L) {
+    stop("Foret inconnue : ", foret_id, ".", call. = FALSE)
+  }
+  as.character(res$regime_tva[[1L]])
+}
+
+#' Declarer le regime de TVA d'une foret
+#'
+#' Le regime est un fait declare par le proprietaire, jamais deduit des
+#' montants. Les entrees du registre 7 ne sont pas touchees : elles ne portent
+#' pas le regime, c'est la foret qui le porte, et un export relit la valeur du
+#' jour. Changer de regime change donc la lecture de **tous** les montants
+#' passes de la foret (hors taxe ou TTC) ; a ne faire que pour corriger une
+#' declaration, pas pour un changement de regime a une date donnee.
+#'
+#' @param con Connexion DBI.
+#' @param foret_id UUID de la foret.
+#' @param regime_tva L'un de [SOMMIER_REGIMES_TVA].
+#' @return Invisiblement, le regime declare.
+#'
+#' @export
+foret_regime_tva_definir <- function(con, foret_id, regime_tva) {
+  foret_id <- valider_uuid(foret_id, "foret_id")
+  regime_tva <- valider_choix(regime_tva, "regime_tva", SOMMIER_REGIMES_TVA)
+  n <- DBI::dbExecute(
+    con, "UPDATE foret SET regime_tva = $1 WHERE id = $2",
+    params = list(regime_tva, foret_id)
+  )
+  if (n != 1L) {
+    stop("Foret inconnue : ", foret_id, ".", call. = FALSE)
+  }
+  invisible(regime_tva)
 }
 
 #' Creation d'une unite de gestion

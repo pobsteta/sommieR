@@ -54,6 +54,13 @@ SOMMIER_REGISTRES <- data.frame(
 #' @export
 SOMMIER_REGIMES <- c("domanial", "communal", "privee")
 
+#' Regimes de TVA declarables pour une foret
+#'
+#' `"ht"` : montants hors taxe ; `"ttc"` : montants toutes taxes comprises ;
+#' `"inconnu"` : non declare (defaut). Contrat d'echange des flux 1.0, § 2.
+#' @export
+SOMMIER_REGIMES_TVA <- c("ht", "ttc", "inconnu")
+
 #' Registres ouverts a l'ecriture dans cette version
 #' @export
 SOMMIER_REGISTRES_OUVERTS <- 1:9
