@@ -13,8 +13,19 @@
 #'   peche, concessions).
 #' * `travaux_entretien` : entretien des peuplements, des infrastructures, du
 #'   tourisme, de la chasse et de la peche, exploitation en regie.
-#' * `travaux_neufs` : reboisement, equipement, tourisme.
-#' * `autres_frais` : impots fonciers, frais de garderie, honoraires.
+#' * `travaux_neufs` : reboisement, equipement, tourisme ; desserte et
+#'   equipements, foncier, reboisement en investissement.
+#' * `autres_frais` : impots fonciers, frais de garderie, honoraires,
+#'   assurances.
+#'
+#' Quatre postes dedies s'ajoutent aux dix-neuf de l'imprime (mission 179, lot 1
+#' de la spec 076 de nemeton) : `assurances` (`autres_frais`),
+#' `desserte_equipements`, `foncier` et `reboisement_investissement`
+#' (`travaux_neufs`). Ils sont ajoutes a la fin : aucun poste existant ne change
+#' de sens ni de rubrique, donc aucune entree passee n'est touchee. Les
+#' anciennes ecritures (`autres_frais`, `equipement`, `reboisement`) restent
+#' valides ; le classement fin en gestion ou investissement est celui du
+#' consommateur de l'export.
 #'
 #' `frais_garderie` ne concerne en pratique que la foret communale, et
 #' `bois_delivres` que l'affouage ; ils ne sont pas pour autant interdits
@@ -34,17 +45,23 @@ SOMMIER_POSTES_COMPTABLES <- data.frame(
     "entretien_peuplements", "entretien_infrastructure", "entretien_tourisme",
     "entretien_chasse_peche", "exploitation_regie",
     "reboisement", "equipement", "tourisme_neuf",
-    "impots_fonciers", "frais_garderie", "honoraires", "autres_frais"
+    "impots_fonciers", "frais_garderie", "honoraires", "autres_frais",
+    # Postes dedies (mission 179, ajoutes a la fin : les entrees passees citent
+    # les 19 postes ci-dessus, qui ne bougent pas).
+    "assurances", "desserte_equipements", "foncier",
+    "reboisement_investissement"
   ),
   sens = c(
     rep("recette", 7L),
-    rep("depense", 12L)
+    rep("depense", 16L)
   ),
   rubrique = c(
     rep("produits", 7L),
     rep("travaux_entretien", 5L),
     rep("travaux_neufs", 3L),
-    rep("autres_frais", 4L)
+    rep("autres_frais", 4L),
+    "autres_frais",
+    rep("travaux_neufs", 3L)
   ),
   libelle = c(
     "Bois vendus sur pied", "Bois faconnes", "Bois delivres (affouage)",
@@ -54,7 +71,9 @@ SOMMIER_POSTES_COMPTABLES <- data.frame(
     "Entretien des equipements touristiques",
     "Entretien chasse et peche", "Exploitation en regie",
     "Reboisement", "Equipement nouveau", "Equipement touristique nouveau",
-    "Impots fonciers", "Frais de garderie", "Honoraires", "Autres frais"
+    "Impots fonciers", "Frais de garderie", "Honoraires", "Autres frais",
+    "Assurances", "Desserte et equipements", "Acquisition fonciere",
+    "Reboisement en investissement"
   ),
   stringsAsFactors = FALSE
 )

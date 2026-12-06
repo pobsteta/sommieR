@@ -68,3 +68,12 @@ test_that("une entree de registre 7 se chaine et se verifie", {
   expect_equal(e$schema_version, "r7-1.1.0")
   expect_true(sommier_verifier_chaine(sommier_chainer(list(e)))$valide)
 })
+
+test_that("les postes dedies sont aux rubriques prevues (mission 179)", {
+  p <- SOMMIER_POSTES_COMPTABLES
+  rub <- setNames(p$rubrique, p$poste)
+  expect_equal(unname(rub[c("assurances", "desserte_equipements", "foncier", "reboisement_investissement")]),
+               c("autres_frais", "travaux_neufs", "travaux_neufs", "travaux_neufs"))
+  expect_equal(nrow(p), 23L)
+  expect_equal(registre7_ecriture("foncier", 2026, 5000)$rubrique, "travaux_neufs")
+})

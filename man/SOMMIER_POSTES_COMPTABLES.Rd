@@ -23,8 +23,10 @@ Les rubriques suivent les quatre blocs de l'imprime :
 peche, concessions).
 \item \code{travaux_entretien} : entretien des peuplements, des infrastructures, du
 tourisme, de la chasse et de la peche, exploitation en regie.
-\item \code{travaux_neufs} : reboisement, equipement, tourisme.
-\item \code{autres_frais} : impots fonciers, frais de garderie, honoraires.
+\item \code{travaux_neufs} : reboisement, equipement, tourisme ; desserte et
+equipements, foncier, reboisement en investissement.
+\item \code{autres_frais} : impots fonciers, frais de garderie, honoraires,
+assurances.
 }
 
 \code{frais_garderie} ne concerne en pratique que la foret communale, et
