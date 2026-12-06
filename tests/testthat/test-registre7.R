@@ -72,8 +72,11 @@ test_that("une entree de registre 7 se chaine et se verifie", {
 test_that("les postes dedies sont aux rubriques prevues (mission 179)", {
   p <- SOMMIER_POSTES_COMPTABLES
   rub <- setNames(p$rubrique, p$poste)
-  expect_equal(unname(rub[c("assurances", "desserte_equipements", "foncier", "reboisement_investissement")]),
-               c("autres_frais", "travaux_neufs", "travaux_neufs", "travaux_neufs"))
-  expect_equal(nrow(p), 23L)
-  expect_equal(registre7_ecriture("foncier", 2026, 5000)$rubrique, "travaux_neufs")
+  expect_equal(unname(rub[c("assurances", "desserte_equipements", "foncier")]),
+               c("autres_frais", "travaux_neufs", "autres_frais"))
+  # Un seul poste de reboisement : pas de doublon investissement.
+  expect_false("reboisement_investissement" %in% p$poste)
+  expect_equal(nrow(p), 22L)
+  expect_equal(registre7_ecriture("foncier", 2026, 5000)$rubrique,
+               "autres_frais")
 })

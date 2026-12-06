@@ -1,9 +1,10 @@
 # sommieR 2026.11.2.9000 (en développement)
 
 Postes dédiés du registre 7 (mission 179, lot 1 « Valeur & risque » de nemeton, spec 076,
-annexe B n° 11) : `SOMMIER_POSTES_COMPTABLES` gagne quatre lignes, `assurances`
-(rubrique `autres_frais`), `desserte_equipements`, `foncier` et
-`reboisement_investissement` (rubrique `travaux_neufs`), toutes en dépense. Ajout seul,
+annexe B n° 11) : `SOMMIER_POSTES_COMPTABLES` gagne trois lignes, `assurances`
+et `foncier` (rubrique `autres_frais`), `desserte_equipements` (rubrique
+`travaux_neufs`), toutes en dépense. Le reboisement garde son seul poste `reboisement`
+(nemeton le compte en investissement durable, spec 076, Q9). Ajout seul,
 à la fin de la table : les 19 postes existants gardent sens et rubrique, aucune entrée
 passée n'est touchée, aucun hachage ne change. Les vues et `sommier_bilan_financier()`
 rangent les nouveaux postes par rubrique, sans changement de SQL.
