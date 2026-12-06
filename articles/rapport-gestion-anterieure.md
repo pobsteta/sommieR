@@ -22,7 +22,7 @@ existante.
 | **Surface**          | 16,37 ha                                          |
 | **Période couverte** | Du 2016-01-01 au 2025-12-31                       |
 | **Référentiel**      | amenagement                                       |
-| **Édité le**         | 05/12/2026                                        |
+| **Édité le**         | 06/12/2026                                        |
 
 ### 1.1 Parcellaire
 
@@ -60,7 +60,7 @@ document.
 | **État de la chaîne** | intacte |
 | **Entrées** | 138 |
 | **Séquence de tête** | 138 |
-| **Empreinte de tête** | `a277b55efdafe1ed321f39b71c536c4d273ce2b7781f8dfaa343966fb12664de` |
+| **Empreinte de tête** | `0dffccacd06893ee01a7f9d6a3daa07bc566ca5fad58c5785139dcc02fdd5bca` |
 
 ## 2 Provenance des écritures
 
@@ -360,4 +360,4 @@ imprimé (`sommier_registre_quarto()`).
 ------------------------------------------------------------------------
 
 *Engendré par [sommieR](https://github.com/pobsteta/sommieR)
-2026.11.2.9000 le 05/12/2026.*
+2026.11.2.9000 le 06/12/2026.*
