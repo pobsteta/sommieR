@@ -21,7 +21,9 @@ coupe prevue (imprime A50E, colonne "produits accidentels").
 (imprime A50G, colonne "bois delivres") - bois martele, donc imputable.
 \item \code{coupe_realisee} : releve de la coupe effectivement exploitee. Aucun
 imprime du classeur ne la porte : une ligne d'A50F se reprend en
-\code{martelage}, non en \code{coupe_realisee}.
+\code{martelage}, non en \code{coupe_realisee}. C'est aussi le \strong{lot} d'une vente
+du registre 7 (\code{vente_id}) : une entree par lot, jamais imputee a la
+balance de possibilite.
 }
 }
 \keyword{datasets}

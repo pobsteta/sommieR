@@ -44,7 +44,7 @@ SOMMIER_REGISTRES <- data.frame(
   # unites, l'y rattacher serait arbitraire.
   echelle = c(
     "foret", "mixte", "mixte", "foret", "mixte",
-    "mixte", "foret", "mixte", "mixte"
+    "mixte", "mixte", "mixte", "mixte"
   ),
   implemente = rep(TRUE, 9L),
   stringsAsFactors = FALSE
@@ -70,7 +70,9 @@ SOMMIER_REGISTRES_OUVERTS <- 1:9
 #'   (imprime A50G, colonne "bois delivres") - bois martele, donc imputable.
 #' * `coupe_realisee` : releve de la coupe effectivement exploitee. Aucun
 #'   imprime du classeur ne la porte : une ligne d'A50F se reprend en
-#'   `martelage`, non en `coupe_realisee`.
+#'   `martelage`, non en `coupe_realisee`. C'est aussi le **lot** d'une vente
+#'   du registre 7 (`vente_id`) : une entree par lot, jamais imputee a la
+#'   balance de possibilite.
 #'
 #' @export
 SOMMIER_TYPES_COUPE <- c(
@@ -113,6 +115,10 @@ SOMMIER_TYPES_MARTELES <- c("martelage", "produit_accidentel", "bois_delivre")
 #' l'element - point, ligne, surface -, que le constat recopie.
 #' Le registre 5 est passe en `1.3.0` quand un produit accidentel a pu
 #' renvoyer au constat de terrain dont il procede (`constat_id`).
+#' Le registre 5 est passe en `1.4.0` avec les lots de coupe (`vente_id`,
+#' `classe_diametre_cm`, `date_exploitation`), le registre 7 en `1.2.0` avec
+#' l'essence de la vente (mission 180) ; les entrees anterieures gardent leur
+#' version et leur hachage.
 #' Le registre 8 est passe en `1.3.0` quand la suite d'une detection est
 #' devenue un constat complet : position, precision, operateur, photos.
 #' Le registre 1 est passe en `1.2.0` avec l'amenagement : la periode et la
@@ -126,8 +132,8 @@ SOMMIER_TYPES_MARTELES <- c("martelage", "produit_accidentel", "bois_delivre")
 #' @export
 SOMMIER_SCHEMA_VERSIONS <- c(
   "1" = "r1-1.2.0", "2" = "r2-1.4.0", "3" = "r3-1.1.0",
-  "4" = "r4-1.2.0", "5" = "r5-1.3.0", "6" = "r6-1.3.0",
-  "7" = "r7-1.1.0", "8" = "r8-1.3.0", "9" = "r9-1.3.0"
+  "4" = "r4-1.2.0", "5" = "r5-1.4.0", "6" = "r6-1.3.0",
+  "7" = "r7-1.2.0", "8" = "r8-1.3.0", "9" = "r9-1.3.0"
 )
 
 #' Payload du registre 5 - coupes et recoltes
@@ -139,6 +145,16 @@ SOMMIER_SCHEMA_VERSIONS <- c(
 #' tard ne ressemble pas a une correction de valeur.
 #'
 #' @param type_entree L'un de [SOMMIER_TYPES_COUPE].
+#' @param vente_id `id` de l'entree de vente du registre 7 dont cette entree
+#'   est un **lot** (facultatif). Exige `type_entree = "coupe_realisee"`, une
+#'   `essence` et un `volume_m3` > 0. [sommier_ajouter()] verifie que la vente
+#'   existe, dans la meme foret, au registre 7.
+#' @param classe_diametre_cm Classe de diametre du lot, en cm (facultatif,
+#'   avec `vente_id`).
+#' @param date_exploitation Date d'exploitation du lot (AAAA-MM-JJ),
+#'   facultative : vide, le lot est vendu et non exploite. Elle s'inscrit le
+#'   moment venu ; une correction de l'entree du lot (`corrige_id`) la porte,
+#'   l'entree passee n'est jamais reecrite.
 #' @param exercice Annee de l'exercice budgetaire (entier).
 #' @param nature_coupe Nature de la coupe (texte libre normalise par le
 #'   gestionnaire : amelioration, reguliere, sanitaire, emprise...).
@@ -177,7 +193,29 @@ registre5_coupe <- function(type_entree,
                             coupon = NULL,
                             observations = NULL,
                             geometrie = NULL,
-                            constat_id = NULL) {
+                            constat_id = NULL,
+                            vente_id = NULL,
+                            classe_diametre_cm = NULL,
+                            date_exploitation = NULL) {
+  valider_choix(type_entree, "type_entree", SOMMIER_TYPES_COUPE)
+  lot <- !est_vide(vente_id)
+  if (lot) {
+    if (type_entree != "coupe_realisee") {
+      stop("`vente_id` : un lot d'une vente s'ecrit en `coupe_realisee`.",
+           call. = FALSE)
+    }
+    if (est_vide(essence)) {
+      stop("`essence` est obligatoire pour un lot d'une vente (`vente_id`).",
+           call. = FALSE)
+    }
+    if (est_vide(volume_m3) || !is.numeric(volume_m3) || volume_m3 <= 0) {
+      stop("`volume_m3` est obligatoire et strictement positif pour un lot ",
+           "d'une vente (`vente_id`).", call. = FALSE)
+    }
+  } else if (!est_vide(classe_diametre_cm) || !est_vide(date_exploitation)) {
+    stop("`classe_diametre_cm` et `date_exploitation` ne se donnent qu'avec ",
+         "`vente_id` (lot d'une vente).", call. = FALSE)
+  }
   compacter(list(
     type_entree  = valider_choix(type_entree, "type_entree", SOMMIER_TYPES_COUPE),
     exercice     = valider_entier(exercice, "exercice", min = 1500, max = 2999),
@@ -188,7 +226,14 @@ registre5_coupe <- function(type_entree,
     coupon       = si_present(coupon, valider_texte, "coupon"),
     geometrie    = geometrie_si_presente(geometrie, "Polygon"),
     observations = si_present(observations, valider_texte, "observations"),
-    constat_id   = si_present(constat_id, valider_uuid, "constat_id")
+    constat_id   = si_present(constat_id, valider_uuid, "constat_id"),
+    # Lot d'une vente du registre 7 (r5-1.4.0, mission 180) : ajoutes a la
+    # fin, absents des entrees passees dont le hachage ne change pas.
+    vente_id           = si_present(vente_id, valider_uuid, "vente_id"),
+    classe_diametre_cm = si_present(classe_diametre_cm, valider_nombre,
+                                    "classe_diametre_cm", min = 0),
+    date_exploitation  = si_present(date_exploitation, format_date,
+                                    "date_exploitation")
   ))
 }
 

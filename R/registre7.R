@@ -120,6 +120,32 @@ SOMMIER_DISPOSITIFS_FISCAUX <- c("defi_travaux", "defi_foret", "defi_contrat",
 #' @param dispositif_fiscal L'un de [SOMMIER_DISPOSITIFS_FISCAUX]
 #'   (facultatif, foret privee).
 #' @param observations Observations libres (facultatif).
+#' @param essence Essence de la vente (facultatif), en texte libre comme aux
+#'   registres 5, 6 et 9 : l'export la traduit en code a quatre lettres par
+#'   `correspondance_essences.csv`. Ecrite avec `quantite` et `unite = "m3"`,
+#'   elle donne le volume vendu par essence. Absente des ecritures passees,
+#'   dont le payload et l'empreinte ne changent pas.
+#'
+#' @details
+#' **Sens de `date_evenement`** (a fixer a l'ecriture, `sommier_entree()`) : la
+#' date de la **piece comptable** - titre de recette, facture ou mandat, celle
+#' que porte `reference` -, non la date du paiement ni celle de l'exploitation.
+#' Elle fixe la periode d'un bilan et l'annee de deflation ; elle reste
+#' dans l'`exercice`. La date d'exploitation d'un lot de bois s'inscrit sur le
+#' lot (registre 5, [registre5_coupe()]), pas ici.
+#'
+#' **Montant d'un `bois_delivres`** : la somme effectivement facturee a
+#' l'affouagiste (taxe d'affouage), `0` si la delivrance est gratuite ; le bois
+#' delivre n'est pas valorise en nature. Son volume va dans `quantite` (m3).
+#'
+#' **Rattachement a une unite de gestion.** Le registre 7 est a l'echelle
+#' `"mixte"` : `sommier_entree(..., ug_uuid = )` accepte une unite de gestion,
+#' facultative ; sans elle l'ecriture reste a l'echelle de la foret, comme
+#' toutes les ecritures passees.
+#'
+#' **Lots.** Une vente de bois sur pied ou faconne se detaille en lots au
+#' registre 5 : une entree `coupe_realisee` par lot, liee a la vente par
+#' `vente_id` (l'`id` de l'entree du registre 7), voir [registre5_coupe()].
 #'
 #' @return Une liste nommee, prete a etre passee a [sommier_entree()].
 #'
@@ -139,7 +165,8 @@ registre7_ecriture <- function(poste,
                                tiers = NULL,
                                reference = NULL,
                                dispositif_fiscal = NULL,
-                               observations = NULL) {
+                               observations = NULL,
+                               essence = NULL) {
   poste <- valider_choix(poste, "poste", SOMMIER_POSTES_COMPTABLES$poste)
   ligne <- SOMMIER_POSTES_COMPTABLES[SOMMIER_POSTES_COMPTABLES$poste == poste, ]
 
@@ -165,6 +192,9 @@ registre7_ecriture <- function(poste,
     dispositif_fiscal = si_present(dispositif_fiscal, valider_choix,
                                    "dispositif_fiscal",
                                    choix = SOMMIER_DISPOSITIFS_FISCAUX),
-    observations      = si_present(observations, valider_texte, "observations")
+    observations      = si_present(observations, valider_texte, "observations"),
+    # Ajoute a la fin (r7-1.2.0, mission 180) : absent, il ne change ni le
+    # payload ni l'empreinte des ecritures passees.
+    essence           = si_present(essence, valider_texte, "essence")
   ))
 }

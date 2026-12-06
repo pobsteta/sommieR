@@ -14,7 +14,10 @@ registre5_coupe(
   coupon = NULL,
   observations = NULL,
   geometrie = NULL,
-  constat_id = NULL
+  constat_id = NULL,
+  vente_id = NULL,
+  classe_diametre_cm = NULL,
+  date_exploitation = NULL
 )
 }
 \arguments{
@@ -45,6 +48,19 @@ sommier reste conforme.}
 \item{constat_id}{UUID du constat de terrain dont la coupe procede - la
 suite d'une detection, au registre 8 (facultatif). Voir
 \code{\link[=sommier_produit_accidentel]{sommier_produit_accidentel()}}.}
+
+\item{vente_id}{\code{id} de l'entree de vente du registre 7 dont cette entree
+est un \strong{lot} (facultatif). Exige \code{type_entree = "coupe_realisee"}, une
+\code{essence} et un \code{volume_m3} > 0. \code{\link[=sommier_ajouter]{sommier_ajouter()}} verifie que la vente
+existe, dans la meme foret, au registre 7.}
+
+\item{classe_diametre_cm}{Classe de diametre du lot, en cm (facultatif,
+avec \code{vente_id}).}
+
+\item{date_exploitation}{Date d'exploitation du lot (AAAA-MM-JJ),
+facultative : vide, le lot est vendu et non exploite. Elle s'inscrit le
+moment venu ; une correction de l'entree du lot (\code{corrige_id}) la porte,
+l'entree passee n'est jamais reecrite.}
 }
 \value{
 Une liste nommee, prete a etre passee a \code{\link[=sommier_entree]{sommier_entree()}}.

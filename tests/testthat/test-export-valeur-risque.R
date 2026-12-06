@@ -319,15 +319,16 @@ test_that("le lecteur de nemeton ecarte l'entree corrigee, seule la courante com
 # regime de TVA, affouage. Sources : contrat-flux.md 1.0 rev. 4 (§ 1, 3, 4, 5, 7).
 #
 # NOMS A CONFIRMER (choix prudents, reversibles, une constante ou un argument) :
-# * lots d'une vente : argument `lots` de `registre7_ecriture()`, liste de
-#   listes (`essence`, `volume_m3`, `classe_diametre_cm`, `date_exploitation`) ;
+# * lots d'une vente : entrees `coupe_realisee` du registre 5 portant `vente_id`
+#   (decision de Pascal, mission 180) ; essence au registre 7 : texte libre,
+#   traduit par `correspondance_essences.csv` ;
 # * regime de TVA : argument `regime_tva` de `foret_creer()`.
 # `ug_uuid` au registre 7 : volontairement non teste (question ouverte, Pascal).
 # ---------------------------------------------------------------------------
 
 skip_sans_lots <- function() {
-  skip_if_not("lots" %in% names(formals(registre7_ecriture)),
-              "argument `lots` de registre7_ecriture() pas encore ajoute (mission 12)")
+  skip_if_not("vente_id" %in% names(formals(registre5_coupe)),
+              "lots (registre 5, `vente_id`) pas encore ajoutes (mission 12)")
 }
 
 skip_sans_regime_tva <- function() {
@@ -358,12 +359,22 @@ foret_lots <- function(con, regime = "communal") {
   ids <- sprintf("bbbbbbbb-bbbb-4ccc-8ddd-%012d", 1:2)
   mk(registre7_ecriture(
     "bois_sur_pied", 2026, 18400, quantite = 320, unite = "m3",
-    essence = "QUPE",
-    lots = list(
-      list(essence = "QUPE", volume_m3 = 200, classe_diametre_cm = 40,
-           date_exploitation = "2026-05-20"),
-      list(essence = "QUPE", volume_m3 = 120, classe_diametre_cm = 50))),
+    essence = "QUPE"),
     "2026-03-12", ids[1])
+  # Les lots vivent au registre 5 (decision de Pascal, mission 180) : une
+  # entree par lot, liee a la vente par son identifiant ; la date d'exploitation
+  # d'un lot s'inscrit sur son entree.
+  lot <- function(volume, classe, date_exploitation, i) {
+    sommier_ajouter(con, sommier_entree(
+      foret_id = foret, registre = 5L, date_evenement = "2026-03-12",
+      auteur = "agent-01", id = sprintf("cccccccc-bbbb-4ccc-8ddd-%012d", i),
+      payload = registre5_coupe(
+        "coupe_realisee", 2026, "vente sur pied", volume_m3 = volume,
+        essence = "QUPE", vente_id = ids[1],
+        classe_diametre_cm = classe, date_exploitation = date_exploitation)))
+  }
+  lot(200, 40, "2026-05-20", 1)
+  lot(120, 50, NULL, 2)
   list(foret = foret, ids = ids)
 }
 
