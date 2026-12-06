@@ -197,7 +197,7 @@ registre5_coupe <- function(type_entree,
                             vente_id = NULL,
                             classe_diametre_cm = NULL,
                             date_exploitation = NULL) {
-  valider_choix(type_entree, "type_entree", SOMMIER_TYPES_COUPE)
+  type_entree <- valider_choix(type_entree, "type_entree", SOMMIER_TYPES_COUPE)
   lot <- !est_vide(vente_id)
   if (lot) {
     if (type_entree != "coupe_realisee") {
@@ -217,7 +217,7 @@ registre5_coupe <- function(type_entree,
          "`vente_id` (lot d'une vente).", call. = FALSE)
   }
   compacter(list(
-    type_entree  = valider_choix(type_entree, "type_entree", SOMMIER_TYPES_COUPE),
+    type_entree  = type_entree,
     exercice     = valider_entier(exercice, "exercice", min = 1500, max = 2999),
     nature_coupe = valider_texte(nature_coupe, "nature_coupe"),
     volume_m3    = valider_nombre(volume_m3, "volume_m3", min = 0),

@@ -45,7 +45,7 @@ foret_flux <- function(con, regime = "communal") {
       corrige_id = corrige_id, id = id
     ))
   }
-  ids <- sprintf("aaaaaaaa-bbbb-4ccc-8ddd-%012d", 1:5)
+  ids <- vapply(1:5, function(i) uuid_v4(), character(1))
   mk(registre7_ecriture("bois_sur_pied", 2026, 18000, quantite = 320,
                         unite = "m3", reference = "TR-2026-014"),
      "2026-03-12", ids[1])
@@ -323,7 +323,6 @@ test_that("le lecteur de nemeton ecarte l'entree corrigee, seule la courante com
 #   (decision de Pascal, mission 180) ; essence au registre 7 : texte libre,
 #   traduit par `correspondance_essences.csv` ;
 # * regime de TVA : argument `regime_tva` de `foret_creer()`.
-# `ug_uuid` au registre 7 : volontairement non teste (question ouverte, Pascal).
 # ---------------------------------------------------------------------------
 
 skip_sans_lots <- function() {
@@ -356,7 +355,7 @@ foret_lots <- function(con, regime = "communal") {
       foret_id = foret, registre = 7L, date_evenement = date,
       auteur = "agent-01", payload = payload, id = id))
   }
-  ids <- sprintf("bbbbbbbb-bbbb-4ccc-8ddd-%012d", 1:2)
+  ids <- vapply(1:2, function(i) uuid_v4(), character(1))
   mk(registre7_ecriture(
     "bois_sur_pied", 2026, 18400, quantite = 320, unite = "m3",
     essence = "QUPE"),
@@ -367,7 +366,7 @@ foret_lots <- function(con, regime = "communal") {
   lot <- function(volume, classe, date_exploitation, i) {
     sommier_ajouter(con, sommier_entree(
       foret_id = foret, registre = 5L, date_evenement = "2026-03-12",
-      auteur = "agent-01", id = sprintf("cccccccc-bbbb-4ccc-8ddd-%012d", i),
+      auteur = "agent-01", id = uuid_v4(),
       payload = registre5_coupe(
         "coupe_realisee", 2026, "vente sur pied", volume_m3 = volume,
         essence = "QUPE", vente_id = ids[1],
@@ -653,7 +652,7 @@ test_that("bois_delivres : montant = taxe d'affouage encaissee, volume delivre e
   withr::defer(DBI::dbDisconnect(con))
   sommier_init_schema(con)
   foret <- foret_creer(con, "Foret d'affouage", "communal", surface_ha = 80)
-  id <- "cccccccc-bbbb-4ccc-8ddd-000000000001"
+  id <- uuid_v4()
   sommier_ajouter(con, sommier_entree(
     foret_id = foret, registre = 7L, date_evenement = "2026-06-01",
     auteur = "agent-01", id = id,

@@ -70,14 +70,15 @@ qu'on y aurait mises sans besoin.
 
 \strong{Sens de \code{date_evenement}} (a fixer a l'ecriture, \code{sommier_entree()}) : la
 date de la \strong{piece comptable} - titre de recette, facture ou mandat, celle
-que porte \code{reference} -, non la date du paiement ni celle de l'exploitation.
+que porte \code{reference} -, non la date du paiement ni celle de l'exploitation ;
+pour un \code{bois_delivres}, la \strong{date de delivrance}.
 Elle fixe la periode d'un bilan et l'annee de deflation ; elle reste
 dans l'\code{exercice}. La date d'exploitation d'un lot de bois s'inscrit sur le
 lot (registre 5, \code{\link[=registre5_coupe]{registre5_coupe()}}), pas ici.
 
-\strong{Montant d'un \code{bois_delivres}} : la somme effectivement facturee a
-l'affouagiste (taxe d'affouage), \code{0} si la delivrance est gratuite ; le bois
-delivre n'est pas valorise en nature. Son volume va dans \code{quantite} (m3).
+\strong{Montant d'un \code{bois_delivres}} : la taxe d'affouage \strong{encaissee} (contrat
+1.0 de nemeton), \code{0} si la delivrance est gratuite ; le bois delivre n'est
+pas valorise en nature. Son volume va dans \code{quantite} (m3).
 
 \strong{Rattachement a une unite de gestion.} Le registre 7 est a l'echelle
 \code{"mixte"} : \code{sommier_entree(..., ug_uuid = )} accepte une unite de gestion,
@@ -86,7 +87,8 @@ toutes les ecritures passees.
 
 \strong{Lots.} Une vente de bois sur pied ou faconne se detaille en lots au
 registre 5 : une entree \code{coupe_realisee} par lot, liee a la vente par
-\code{vente_id} (l'\code{id} de l'entree du registre 7), voir \code{\link[=registre5_coupe]{registre5_coupe()}}.
+\code{vente_id} (l'\code{id} de l'entree du registre 7), voir \code{\link[=registre5_coupe]{registre5_coupe()}}. Le
+poste de la vente est \code{bois_sur_pied}, \code{bois_faconnes} ou \code{bois_delivres}.
 }
 \examples{
 registre7_ecriture(

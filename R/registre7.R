@@ -129,14 +129,15 @@ SOMMIER_DISPOSITIFS_FISCAUX <- c("defi_travaux", "defi_foret", "defi_contrat",
 #' @details
 #' **Sens de `date_evenement`** (a fixer a l'ecriture, `sommier_entree()`) : la
 #' date de la **piece comptable** - titre de recette, facture ou mandat, celle
-#' que porte `reference` -, non la date du paiement ni celle de l'exploitation.
+#' que porte `reference` -, non la date du paiement ni celle de l'exploitation ;
+#' pour un `bois_delivres`, la **date de delivrance**.
 #' Elle fixe la periode d'un bilan et l'annee de deflation ; elle reste
 #' dans l'`exercice`. La date d'exploitation d'un lot de bois s'inscrit sur le
 #' lot (registre 5, [registre5_coupe()]), pas ici.
 #'
-#' **Montant d'un `bois_delivres`** : la somme effectivement facturee a
-#' l'affouagiste (taxe d'affouage), `0` si la delivrance est gratuite ; le bois
-#' delivre n'est pas valorise en nature. Son volume va dans `quantite` (m3).
+#' **Montant d'un `bois_delivres`** : la taxe d'affouage **encaissee** (contrat
+#' 1.0 de nemeton), `0` si la delivrance est gratuite ; le bois delivre n'est
+#' pas valorise en nature. Son volume va dans `quantite` (m3).
 #'
 #' **Rattachement a une unite de gestion.** Le registre 7 est a l'echelle
 #' `"mixte"` : `sommier_entree(..., ug_uuid = )` accepte une unite de gestion,
@@ -145,7 +146,8 @@ SOMMIER_DISPOSITIFS_FISCAUX <- c("defi_travaux", "defi_foret", "defi_contrat",
 #'
 #' **Lots.** Une vente de bois sur pied ou faconne se detaille en lots au
 #' registre 5 : une entree `coupe_realisee` par lot, liee a la vente par
-#' `vente_id` (l'`id` de l'entree du registre 7), voir [registre5_coupe()].
+#' `vente_id` (l'`id` de l'entree du registre 7), voir [registre5_coupe()]. Le
+#' poste de la vente est `bois_sur_pied`, `bois_faconnes` ou `bois_delivres`.
 #'
 #' @return Une liste nommee, prete a etre passee a [sommier_entree()].
 #'
