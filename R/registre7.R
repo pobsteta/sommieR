@@ -197,6 +197,6 @@ registre7_ecriture <- function(poste,
     observations      = si_present(observations, valider_texte, "observations"),
     # Ajoute a la fin (r7-1.2.0, mission 180) : absent, il ne change ni le
     # payload ni l'empreinte des ecritures passees.
-    essence           = si_present(essence, valider_texte, "essence")
+    essence           = essence_vers_code(si_present(essence, valider_texte, "essence"))
   ))
 }

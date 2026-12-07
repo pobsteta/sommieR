@@ -1,5 +1,25 @@
 # sommieR 2026.12.1.9000 (en développement)
 
+Intégrité à l'écriture et codes d'essence (mission 194, mineurs des relectures de #98 et #99).
+Aucune entrée passée n'est réécrite : les empreintes sont inchangées (empreintes figées dans
+`test-essences.R`).
+
+* **Unité de gestion d'une autre forêt** : `sommier_ajouter()` refuse un `ug_uuid` qui
+  n'appartient pas à la forêt de l'entrée (registres mixtes 2, 3, 5 à 9).
+* **Vente corrigée** : le poste d'un lot (`vente_id`) se lit sur la version courante de la
+  vente (chaîne `corrige_id`) ; un poste absent donne un message clair.
+* **Double correction** : une entrée ne se corrige qu'une fois (on corrige la dernière
+  version), refusé à l'écriture ; `sommier_exporter_flux()` s'arrête en nommant les entrées
+  corrigées plusieurs fois (écritures antérieures), au lieu d'écrire un paquet que nemeton
+  refuse en bloc.
+* **Codes d'essence** : `sommier_essences()` propose le code à quatre lettres (référentiel
+  `inst/extdata/essences_p1.csv`, copie des codes `code_p1` de nemeton) ; `registre5_coupe()` et
+  `registre7_ecriture()` enregistrent un libellé ou un code connu avec son code et acceptent
+  toujours le texte libre ; l'export porte le code quand il existe.
+* **Export** : `date_evenement` via `to_char(..., 'YYYY-MM-DD')` ; description d'`essence` du
+  descripteur corrigée. L'`enum` de `poste` reste fermé : le test d'acceptation de la 178
+  l'exige (`expect_setequal`).
+
 # sommieR 2026.12.1 (2026-12-06)
 
 Export du paquet de flux vers nemeton (mission 182, lot 1 « Valeur & risque », spec 076,
