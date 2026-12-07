@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sommieR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.2.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,7 +39,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="2026.12.2.9000" id="sommier-20261229000-en-développement">sommieR 2026.12.2.9000 (en développement)<a class="anchor" aria-label="anchor" href="#sommier-20261229000-en-d%C3%A9veloppement"></a></h2>
+<h2 class="pkg-version" data-toc-text="2026.12.3" id="sommier-2026123-2026-12-07">sommieR 2026.12.3 (2026-12-07)<a class="anchor" aria-label="anchor" href="#sommier-2026123-2026-12-07"></a></h2>
 <ul><li>
 <strong><code>id_ugf</code> = <code>ug_id</code> du projet</strong> (mission 204, décision de Pascal du 2026-12-07) : le paquet de flux met dans <code>id_ugf</code> l’identifiant d’unité du projet de l’application (<code>ug_1</code>…), le <code>numero_affichage</code> restant le libellé. Nouvelle colonne facultative <code>ug.ug_id_projet</code> (migration <code>007_ug_id_projet.sql</code>, idempotente, ajout seul : aucune entrée réécrite, aucune empreinte modifiée), posée par <code><a href="../reference/ug_lier_projet.html">ug_lier_projet()</a></code> ou <code><a href="../reference/ug_lier_projet_depuis.html">ug_lier_projet_depuis()</a></code> (lit le <code>ugs.json</code> d’un projet, apparie à l’identique <code>onf_parcelle</code> (si elle est renseignée, sinon <code>label</code>, ou l’argument <code>colonne</code>) et <code>numero_affichage</code>, ne devine rien ; le rapport dit la colonne employée). Sans lien, repli sur le numéro d’affichage et <code>contrat$ugf_sans_lien</code> du <code>datapackage.json</code> liste les <code>ug_uuid</code> concernés.
 <ul><li>Relier de nouveau se fait dans une transaction et remplace les liens de la forêt : un échange <code>ug_1</code> / <code>ug_2</code> passe, et une unité qui perd sa correspondance est rapportée <code>lien_retire</code> (son lien est effacé, elle retombe dans <code>ugf_sans_lien</code>).</li>

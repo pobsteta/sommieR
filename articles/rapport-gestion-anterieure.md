@@ -60,7 +60,7 @@ document.
 | **État de la chaîne** | intacte |
 | **Entrées** | 138 |
 | **Séquence de tête** | 138 |
-| **Empreinte de tête** | `427c55ac4112a7547d2e6573b785e24dfb081ea6fbc87d9958ebec6d5b649ccf` |
+| **Empreinte de tête** | `fe985977a26b92dcba6a3b57f74616b53c8bf88cb0194548621f198b56962e48` |
 
 ## 2 Provenance des écritures
 
@@ -359,5 +359,5 @@ imprimé (`sommier_registre_quarto()`).
 
 ------------------------------------------------------------------------
 
-*Engendré par [sommieR](https://github.com/pobsteta/sommieR)
-2026.12.2.9000 le 07/12/2026.*
+*Engendré par [sommieR](https://github.com/pobsteta/sommieR) 2026.12.3
+le 07/12/2026.*
