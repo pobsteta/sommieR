@@ -39,11 +39,12 @@
 #' declare par [foret_regime_tva_definir()] (`inconnu` par defaut, jamais
 #' deduit).
 #'
-#' **`essence`** est exportee telle que saisie : le contrat attend un code a
-#' quatre lettres, et aucun code n'est invente ici. Une essence saisie en
-#' libelle libre n'a pas de prix cote lecteur tant que
-#' `correspondance_essences.csv` (non produite par cette version) ne la
-#' traduit pas. **`tiers`** n'est jamais exporte (donnee personnelle).
+#' **`essence`** porte le code a quatre lettres du referentiel
+#' ([sommier_essences()]) quand le libelle ou le code saisi y figure, y compris
+#' pour une entree ecrite avant avec le libelle ; sinon le texte libre, tel
+#' que saisi, qui n'a pas de prix cote lecteur (`correspondance_essences.csv`
+#' n'est pas produite par cette version). Aucun code n'est invente.
+#' **`tiers`** n'est jamais exporte (donnee personnelle).
 #'
 #' @param con Connexion DBI.
 #' @param foret_id UUID de la foret.
@@ -73,7 +74,8 @@ sommier_exporter_flux <- function(con, foret_id, chemin,
   entrees <- DBI::dbGetQuery(
     con,
     "SELECT id::text AS id, corrige_id::text AS corrige_id,
-            ug_uuid::text AS ug_uuid, date_evenement::text AS date_evenement,
+            ug_uuid::text AS ug_uuid,
+            to_char(date_evenement, 'YYYY-MM-DD') AS date_evenement,
             ndp, payload::text AS payload
        FROM entree_sommier
       WHERE foret_id = $1 AND registre = 7
@@ -180,6 +182,19 @@ vr_flux_depuis_entrees <- function(entrees) {
   if (nrow(entrees) == 0L) {
     return(vr_table_vide(COLONNES_FLUX_VR))
   }
+  # Une entree corrigee deux fois (ecriture anterieure au refus de la mission
+  # 194) donnerait un paquet que nemeton refuse en bloc : l'export le dit,
+  # avec les entrees en cause, au lieu de l'ecrire.
+  cibles <- entrees$corrige_id[!is.na(entrees$corrige_id) &
+                                 nzchar(entrees$corrige_id)]
+  doubles <- unique(cibles[duplicated(cibles)])
+  if (length(doubles)) {
+    stop("Export impossible : des entrees du registre 7 sont corrigees plus ",
+         "d'une fois (", paste(doubles, collapse = ", "), "). Une entree ne ",
+         "se corrige qu'une fois, la derniere version corrigeant la ",
+         "precedente ; le paquet serait refuse en bloc par nemeton.",
+         call. = FALSE)
+  }
   lignes <- lapply(seq_len(nrow(entrees)), function(i) {
     p <- jsonlite::fromJSON(entrees$payload[[i]], simplifyVector = FALSE)
     poste <- vr_texte(p$poste)
@@ -208,7 +223,7 @@ vr_flux_depuis_entrees <- function(entrees) {
       quantite = vr_nombre(p$quantite),
       unite = vr_texte(p$unite),
       # Telle que saisie : aucun code n'est invente (voir l'aide).
-      essence = vr_texte(p$essence),
+      essence = essence_vers_code(vr_texte(p$essence)),
       ug_uuid = vr_texte(entrees$ug_uuid[[i]]),
       reference = vr_texte(p$reference),
       libelle = vr_texte(p$libelle),
@@ -244,7 +259,7 @@ vr_prelevements_depuis_lots <- function(lots, entrees) {
     data.frame(
       id_prelevement = lots$id[[i]],
       id_flux = vr_vente_courante(vr_texte(p$vente_id), entrees),
-      essence = vr_texte(p$essence),
+      essence = essence_vers_code(vr_texte(p$essence)),
       classe_diametre_cm = vr_nombre(p$classe_diametre_cm),
       volume_m3 = vr_nombre(p$volume_m3),
       date_exploitation = vr_texte(p$date_exploitation),
@@ -319,7 +334,9 @@ vr_descripteur <- function(foret_id, regime_tva, statut_foret, exporte_le) {
       champ_vr("quantite", "number", minimum = 0),
       champ_vr("unite", "string"),
       champ_vr("essence", "string",
-               description = "code a quatre lettres, tel que saisi"),
+               description = paste("code a quatre lettres du referentiel quand le libelle",
+                                   "saisi est connu, sinon texte libre tel que saisi",
+                                   "(sans prix cote lecteur)")),
       champ_vr("ug_uuid", "string", description = "vide = echelle foret"),
       champ_vr("reference", "string"),
       champ_vr("libelle", "string"),

@@ -61,11 +61,12 @@ fichier. Il peut changer au fil des redecoupages (l'\code{ug_uuid}, jamais).
 declare par \code{\link[=foret_regime_tva_definir]{foret_regime_tva_definir()}} (\code{inconnu} par defaut, jamais
 deduit).
 
-\strong{\code{essence}} est exportee telle que saisie : le contrat attend un code a
-quatre lettres, et aucun code n'est invente ici. Une essence saisie en
-libelle libre n'a pas de prix cote lecteur tant que
-\code{correspondance_essences.csv} (non produite par cette version) ne la
-traduit pas. \strong{\code{tiers}} n'est jamais exporte (donnee personnelle).
+\strong{\code{essence}} porte le code a quatre lettres du referentiel
+(\code{\link[=sommier_essences]{sommier_essences()}}) quand le libelle ou le code saisi y figure, y compris
+pour une entree ecrite avant avec le libelle ; sinon le texte libre, tel
+que saisi, qui n'a pas de prix cote lecteur (\code{correspondance_essences.csv}
+n'est pas produite par cette version). Aucun code n'est invente.
+\strong{\code{tiers}} n'est jamais exporte (donnee personnelle).
 }
 \seealso{
 \code{\link[=foret_regime_tva]{foret_regime_tva()}}, \code{\link[=registre7_ecriture]{registre7_ecriture()}}, \code{\link[=registre5_coupe]{registre5_coupe()}}
