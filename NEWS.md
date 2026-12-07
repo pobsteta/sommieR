@@ -1,4 +1,4 @@
-# sommieR 2026.12.2.9000 (en développement)
+# sommieR 2026.12.3 (2026-12-07)
 
 * **`id_ugf` = `ug_id` du projet** (mission 204, décision de Pascal du 2026-12-07) : le paquet
   de flux met dans `id_ugf` l'identifiant d'unité du projet de l'application (`ug_1`…), le
