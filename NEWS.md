@@ -1,3 +1,5 @@
+# sommieR 2026.12.2.9000 (en développement)
+
 # sommieR 2026.12.2 (2026-12-07)
 
 Intégrité à l'écriture et codes d'essence (mission 194, mineurs des relectures de #98 et #99).
