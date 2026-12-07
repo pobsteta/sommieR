@@ -5,9 +5,15 @@
   `numero_affichage` restant le libellé. Nouvelle colonne facultative `ug.ug_id_projet`
   (migration `007_ug_id_projet.sql`, idempotente, ajout seul : aucune entrée réécrite, aucune
   empreinte modifiée), posée par `ug_lier_projet()` ou `ug_lier_projet_depuis()` (lit le
-  `ugs.json` d'un projet, apparie `label` et `numero_affichage` à l'identique, ne devine
-  rien). Sans lien, repli sur le numéro d'affichage et `contrat$ugf_sans_lien` du
+  `ugs.json` d'un projet, apparie à l'identique `onf_parcelle` (si elle est renseignée, sinon
+  `label`, ou l'argument `colonne`) et `numero_affichage`, ne devine rien ; le rapport dit la
+  colonne employée). Sans lien, repli sur le numéro d'affichage et `contrat$ugf_sans_lien` du
   `datapackage.json` liste les `ug_uuid` concernés.
+  * Relier de nouveau se fait dans une transaction et remplace les liens de la forêt : un
+    échange `ug_1` / `ug_2` passe, et une unité qui perd sa correspondance est rapportée
+    `lien_retire` (son lien est effacé, elle retombe dans `ugf_sans_lien`).
+  * `ug_lier_projet(ug_id_projet = NA)` défait un lien ; on ne lie qu'une unité active ; un
+    identifiant déjà porté par une autre unité active est refusé (message « déjà porté »).
 
 # sommieR 2026.12.2 (2026-12-07)
 

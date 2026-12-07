@@ -11,6 +11,9 @@ test_that("ug_projet_lire : data.frame, fichier et repertoire, sinon erreur clai
   expect_equal(ug_projet_lire(file.path(d, "ugs.json"))$ug_id, c("ug_1", "ug_2"))
   expect_error(ug_projet_lire(file.path(d, "absent.json")), "introuvable")
   expect_error(ug_projet_lire(data.frame(x = 1)), "ug_id")
+  expect_equal(ug_projet_colonne(df), "label")
+  expect_equal(ug_projet_colonne(cbind(df, onf_parcelle = c("1", "2", "3"))),
+               "onf_parcelle")
 })
 
 test_that("le descripteur signale les unites sans lien", {
@@ -82,8 +85,86 @@ test_that("export : id_ugf = ug_id du projet, repli sur le numero, signale au de
   # Rien n'a ete reecrit au registre.
   expect_identical(hashes(), avant)
   # Un meme ug_id de projet ne vise qu'une unite active.
-  suppressWarnings(expect_error(ug_lier_projet(con, f$u2, "ug_1")))
+  expect_error(ug_lier_projet(con, f$u2, "ug_1"), "deja porte")
   expect_error(ug_lier_projet(con, uuid_v4(), "ug_x"), "inconnue")
+})
+
+lien <- function(con, u) DBI::dbGetQuery(
+  con, "SELECT ug_id_projet AS l FROM ug WHERE uuid = $1",
+  params = list(u))$l
+
+test_that("ug_lier_projet : NA defait le lien, une unite cloturee ne se lie pas", {
+  con <- sauter_sans_base()
+  withr::defer(DBI::dbDisconnect(con))
+  sommier_init_schema(con)
+  f <- foret_deux_ug(con)
+  ug_lier_projet(con, f$u1, "ug_1")
+  expect_equal(lien(con, f$u1), "ug_1")
+  expect_true(is.na(ug_lier_projet(con, f$u1, NA)))
+  expect_true(is.na(lien(con, f$u1)))
+  DBI::dbExecute(con, "UPDATE ug SET date_fin = '2025-01-01' WHERE uuid = $1",
+                 params = list(f$u2))
+  expect_error(ug_lier_projet(con, f$u2, "ug_2"), "cloturee")
+})
+
+test_that("relier apres renumerotation : echange, lien retire, rapport", {
+  con <- sauter_sans_base()
+  withr::defer(DBI::dbDisconnect(con))
+  sommier_init_schema(con)
+  f <- foret_deux_ug(con)
+  ug_lier_projet_depuis(con, f$foret, data.frame(
+    ug_id = c("ug_1", "ug_2"), label = c("12", "13")))
+  expect_equal(c(lien(con, f$u1), lien(con, f$u2)), c("ug_1", "ug_2"))
+
+  # Echange ug_1 <-> ug_2 : l'index unique ne refuse rien.
+  bilan <- ug_lier_projet_depuis(con, f$foret, data.frame(
+    ug_id = c("ug_2", "ug_1"), label = c("12", "13")))
+  expect_equal(c(lien(con, f$u1), lien(con, f$u2)), c("ug_2", "ug_1"))
+  expect_equal(bilan$statut, c("lie", "lie"))
+  expect_equal(bilan$ancien_ug_id, c("ug_1", "ug_2"))
+
+  # Le projet ne connait plus l'unite 13 : son lien est retire et rapporte.
+  bilan <- ug_lier_projet_depuis(con, f$foret, data.frame(
+    ug_id = "ug_5", label = "12"))
+  expect_equal(lien(con, f$u1), "ug_5")
+  expect_true(is.na(lien(con, f$u2)))
+  r13 <- bilan[bilan$numero_affichage == "13", ]
+  expect_equal(r13$statut, "lien_retire")
+  expect_equal(r13$ancien_ug_id, "ug_1")
+  d <- withr::local_tempdir()
+  sommier_exporter_flux(con, f$foret, d)
+  dp <- jsonlite::read_json(file.path(d, "datapackage.json"))
+  expect_equal(unlist(dp$contrat$ugf_sans_lien), f$u2)
+})
+
+test_that("ug_lier_projet_depuis : colonne d'appariement, onf_parcelle par defaut", {
+  con <- sauter_sans_base()
+  withr::defer(DBI::dbDisconnect(con))
+  sommier_init_schema(con)
+  f <- foret_deux_ug(con)   # numeros d'affichage 12 et 13
+  ugs <- data.frame(ug_id = c("ug_1", "ug_2"), label = c("A", "B"),
+                    onf_parcelle = c("12", "13"))
+  b <- ug_lier_projet_depuis(con, f$foret, ugs)
+  expect_equal(attr(b, "colonne"), "onf_parcelle")
+  expect_equal(b$statut, c("lie", "lie"))
+  expect_equal(lien(con, f$u1), "ug_1")
+
+  # onf_parcelle vide : repli sur label.
+  ugs$onf_parcelle <- c("", NA)
+  ugs$label <- c("13", "12")
+  b <- ug_lier_projet_depuis(con, f$foret, ugs)
+  expect_equal(attr(b, "colonne"), "label")
+  expect_equal(lien(con, f$u1), "ug_2")
+
+  # Colonne imposee ; colonne absente refusee.
+  ugs$onf_parcelle <- c("12", "13")
+  b <- ug_lier_projet_depuis(con, f$foret, ugs, colonne = "label")
+  expect_equal(attr(b, "colonne"), "label")
+  expect_error(ug_lier_projet_depuis(con, f$foret, ugs, colonne = "nope"),
+               "colonne")
+  # Ni onf_parcelle ni label : erreur claire.
+  expect_error(ug_lier_projet_depuis(con, f$foret, data.frame(ug_id = "a")),
+               "label")
 })
 
 test_that("ug_lier_projet_depuis ne devine rien : sans correspondance et ambigu", {

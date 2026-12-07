@@ -4,28 +4,32 @@
 \alias{ug_lier_projet}
 \title{Lier une unite de gestion au projet de l'application}
 \usage{
-ug_lier_projet(con, ug_uuid, ug_id)
+ug_lier_projet(con, ug_uuid, ug_id_projet)
 }
 \arguments{
 \item{con}{Connexion DBI.}
 
-\item{ug_uuid}{UUID de l'unite de gestion.}
+\item{ug_uuid}{UUID de l'unite de gestion (active).}
 
-\item{ug_id}{Identifiant de l'unite dans le projet (texte non vide).}
+\item{ug_id_projet}{Identifiant de l'unite dans le projet (texte non vide),
+ou \code{NA} pour defaire le lien.}
 }
 \value{
-Invisiblement, \code{ug_id}.
+Invisiblement, \code{ug_id_projet} (\code{NA_character_} si le lien est
+defait).
 }
 \description{
 Pose l'identifiant d'unite de gestion du projet (\code{ug_id}, \code{ug_1},
-\code{ug_2}...) sur une unite du sommier. L'export des flux
+\code{ug_2}...) sur une unite \strong{active} du sommier. L'export des flux
 (\code{\link[=sommier_exporter_flux]{sommier_exporter_flux()}}) le met alors dans \code{id_ugf}, ce qui donne une
 seule cle d'unite de bout en bout ; \code{numero_affichage} reste le libelle.
 }
 \details{
 La liaison porte sur l'unite de gestion, pas sur le registre : aucune entree
 n'est reecrite et aucune empreinte ne change. Elle se corrige en la
-reposant. Un identifiant de projet ne designe qu'une unite active par foret.
+reposant, et se defait avec \code{ug_id_projet = NA}. Un identifiant de projet ne
+designe qu'une unite active par foret : le poser sur une seconde unite est
+refuse.
 }
 \seealso{
 \code{\link[=ug_lier_projet_depuis]{ug_lier_projet_depuis()}}
