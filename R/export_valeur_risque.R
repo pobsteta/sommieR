@@ -29,10 +29,12 @@
 #' vente a ete corrigee depuis, `id_flux` designe la vente courante (le lecteur
 #' ecarte la vente remplacee), pas celle que le lot citait.
 #'
-#' **`id_ugf`** vaut le `numero_affichage` de l'unite de gestion, seule cle
-#' lisible que le sommier connaisse ; la cle de l'inventaire est celle de
-#' l'appelant de `nemeton`, qui doit la faire coincider ou remplacer ce
-#' fichier. Il peut changer au fil des redecoupages (l'`ug_uuid`, jamais).
+#' **`id_ugf`** vaut l'identifiant d'unite de gestion du projet de
+#' l'application (`ug_id`, `ug_1`...) quand l'unite y a ete liee par
+#' [ug_lier_projet()] ou [ug_lier_projet_depuis()] ; sinon, repli sur son
+#' `numero_affichage`, et le descripteur (`contrat$ugf_sans_lien`) liste les
+#' `ug_uuid` concernes. Le numero d'affichage peut changer au fil des
+#' redecoupages (l'`ug_uuid`, jamais) ; il reste le libelle de l'unite.
 #'
 #' **`statut_foret`** se deduit du regime : `privee` pour une foret privee,
 #' `publique` pour une foret domaniale ou communale. **`regime_tva`** est celui
@@ -97,6 +99,7 @@ sommier_exporter_flux <- function(con, foret_id, chemin,
 
   ugs <- unique(c(flux$ug_uuid, prelevements$ug_uuid))
   ugs <- ugs[nzchar(ugs)]
+  sans_lien <- character()
   correspondance <- data.frame(ug_uuid = character(), id_ugf = character(),
                                stringsAsFactors = FALSE)
   if (length(ugs)) {
@@ -105,7 +108,9 @@ sommier_exporter_flux <- function(con, foret_id, chemin,
     correspondance <- do.call(rbind, lapply(ugs, function(u) {
       DBI::dbGetQuery(
         con,
-        "SELECT uuid::text AS ug_uuid, numero_affichage AS id_ugf
+        "SELECT uuid::text AS ug_uuid,
+                COALESCE(ug_id_projet, numero_affichage) AS id_ugf,
+                (ug_id_projet IS NULL) AS sans_lien
            FROM ug WHERE uuid = $1 AND foret_id = $2",
         params = list(u, foret_id)
       )
@@ -117,13 +122,16 @@ sommier_exporter_flux <- function(con, foret_id, chemin,
     }
     correspondance <- correspondance[order(correspondance$ug_uuid), ,
                                      drop = FALSE]
+    sans_lien <- correspondance$ug_uuid[correspondance$sans_lien]
+    correspondance$sans_lien <- NULL
   }
 
   descripteur <- vr_descripteur(
     foret_id = foret_id,
     regime_tva = as.character(foret$regime_tva[[1L]]),
     statut_foret = if (foret$regime[[1L]] == "privee") "privee" else "publique",
-    exporte_le = exporte_le
+    exporte_le = exporte_le,
+    ugf_sans_lien = sans_lien
   )
 
   dir.create(chemin, recursive = TRUE, showWarnings = FALSE)
@@ -306,7 +314,8 @@ champ_vr <- function(nom, type, ..., obligatoire = FALSE, description = NULL) {
 
 # Le descripteur `datapackage.json` : ressources, Table Schema et objet
 # `contrat` (contrat § 1 a 4).
-vr_descripteur <- function(foret_id, regime_tva, statut_foret, exporte_le) {
+vr_descripteur <- function(foret_id, regime_tva, statut_foret, exporte_le,
+                           ugf_sans_lien = character()) {
   vers_ugf <- list(list(
     fields = "ug_uuid",
     reference = list(resource = "correspondance_ugf", fields = "ug_uuid")
@@ -370,7 +379,8 @@ vr_descripteur <- function(foret_id, regime_tva, statut_foret, exporte_le) {
     fields = list(
       champ_vr("ug_uuid", "string", obligatoire = TRUE),
       champ_vr("id_ugf", "string", obligatoire = TRUE,
-               description = "numero d'affichage de l'unite de gestion")
+               description = paste("ug_id du projet de l'application ; repli sur",
+                                   "le numero d'affichage si l'unite n'est pas liee"))
     ),
     primaryKey = "ug_uuid"
   )
@@ -397,7 +407,8 @@ vr_descripteur <- function(foret_id, regime_tva, statut_foret, exporte_le) {
       foret_id = foret_id,
       monnaie = "EUR",
       regime_tva = regime_tva,
-      statut_foret = statut_foret
+      statut_foret = statut_foret,
+      ugf_sans_lien = as.list(as.character(ugf_sans_lien))
     )
   )
 }

@@ -347,6 +347,8 @@ reference:
     - foret_regime_tva
     - foret_regime_tva_definir
     - ug_creer
+    - ug_lier_projet
+    - ug_lier_projet_depuis
     - ug_lire
     - ug_scinder
     - ug_fusionner
