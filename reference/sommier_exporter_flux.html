@@ -129,11 +129,12 @@ fichier. Il peut changer au fil des redecoupages (l'<code>ug_uuid</code>, jamais
 <code>publique</code> pour une foret domaniale ou communale. <strong><code>regime_tva</code></strong> est celui
 declare par <code><a href="foret_regime_tva_definir.html">foret_regime_tva_definir()</a></code> (<code>inconnu</code> par defaut, jamais
 deduit).</p>
-<p><strong><code>essence</code></strong> est exportee telle que saisie : le contrat attend un code a
-quatre lettres, et aucun code n'est invente ici. Une essence saisie en
-libelle libre n'a pas de prix cote lecteur tant que
-<code>correspondance_essences.csv</code> (non produite par cette version) ne la
-traduit pas. <strong><code>tiers</code></strong> n'est jamais exporte (donnee personnelle).</p>
+<p><strong><code>essence</code></strong> porte le code a quatre lettres du referentiel
+(<code><a href="sommier_essences.html">sommier_essences()</a></code>) quand le libelle ou le code saisi y figure, y compris
+pour une entree ecrite avant avec le libelle ; sinon le texte libre, tel
+que saisi, qui n'a pas de prix cote lecteur (<code>correspondance_essences.csv</code>
+n'est pas produite par cette version). Aucun code n'est invente.
+<strong><code>tiers</code></strong> n'est jamais exporte (donnee personnelle).</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

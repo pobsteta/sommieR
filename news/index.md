@@ -2,6 +2,42 @@
 
 ## sommieR 2026.12.1.9000 (en développement)
 
+Intégrité à l’écriture et codes d’essence (mission 194, mineurs des
+relectures de [\#98](https://github.com/pobsteta/sommieR/issues/98) et
+[\#99](https://github.com/pobsteta/sommieR/issues/99)). Aucune entrée
+passée n’est réécrite : les empreintes sont inchangées (empreintes
+figées dans `test-essences.R`).
+
+- **Unité de gestion d’une autre forêt** :
+  [`sommier_ajouter()`](https://pobsteta.github.io/sommieR/reference/sommier_ajouter.md)
+  refuse un `ug_uuid` qui n’appartient pas à la forêt de l’entrée
+  (registres mixtes 2, 3, 5 à 9).
+- **Vente corrigée** : le poste d’un lot (`vente_id`) se lit sur la
+  version courante de la vente (chaîne `corrige_id`) ; un poste absent
+  donne un message clair.
+- **Double correction** : une entrée ne se corrige qu’une fois (on
+  corrige la dernière version), refusé à l’écriture ;
+  [`sommier_exporter_flux()`](https://pobsteta.github.io/sommieR/reference/sommier_exporter_flux.md)
+  s’arrête en nommant les entrées corrigées plusieurs fois (écritures
+  antérieures), au lieu d’écrire un paquet que nemeton refuse en bloc.
+- **Codes d’essence** (décision de Pascal du 2026-12-07) : le registre
+  garde le libellé saisi tel quel
+  ([`registre5_coupe()`](https://pobsteta.github.io/sommieR/reference/registre5_coupe.md),
+  [`registre7_ecriture()`](https://pobsteta.github.io/sommieR/reference/registre7_ecriture.md)
+  inchangés) ;
+  [`sommier_essences()`](https://pobsteta.github.io/sommieR/reference/sommier_essences.md)
+  **propose** le code à quatre lettres (référentiel
+  `inst/extdata/essences_p1.csv`, copie des `code_p1` de nemeton, source
+  dans `essences_p1.SOURCES`, comparée à nemeton par `test-essences.R`),
+  et le code choisi est enregistré tel quel. La traduction du libellé en
+  code se fait à l’export seulement (« Chêne sessile » donne `QUPE`) ;
+  un texte inconnu reste libre. La normalisation ne dépend pas de la
+  langue de la machine.
+- **Export** : `date_evenement` via `to_char(..., 'YYYY-MM-DD')` ;
+  description d’`essence` du descripteur corrigée. L’`enum` de `poste`
+  reste fermé : le test d’acceptation de la 178 l’exige
+  (`expect_setequal`).
+
 ## sommieR 2026.12.1 (2026-12-06)
 
 Export du paquet de flux vers nemeton (mission 182, lot 1 « Valeur &

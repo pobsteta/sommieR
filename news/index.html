@@ -40,7 +40,18 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2026.12.1.9000" id="sommier-20261219000-en-développement">sommieR 2026.12.1.9000 (en développement)<a class="anchor" aria-label="anchor" href="#sommier-20261219000-en-d%C3%A9veloppement"></a></h2>
-</div>
+<p>Intégrité à l’écriture et codes d’essence (mission 194, mineurs des relectures de <a href="https://github.com/pobsteta/sommieR/issues/98" class="external-link">#98</a> et <a href="https://github.com/pobsteta/sommieR/issues/99" class="external-link">#99</a>). Aucune entrée passée n’est réécrite : les empreintes sont inchangées (empreintes figées dans <code>test-essences.R</code>).</p>
+<ul><li>
+<strong>Unité de gestion d’une autre forêt</strong> : <code><a href="../reference/sommier_ajouter.html">sommier_ajouter()</a></code> refuse un <code>ug_uuid</code> qui n’appartient pas à la forêt de l’entrée (registres mixtes 2, 3, 5 à 9).</li>
+<li>
+<strong>Vente corrigée</strong> : le poste d’un lot (<code>vente_id</code>) se lit sur la version courante de la vente (chaîne <code>corrige_id</code>) ; un poste absent donne un message clair.</li>
+<li>
+<strong>Double correction</strong> : une entrée ne se corrige qu’une fois (on corrige la dernière version), refusé à l’écriture ; <code><a href="../reference/sommier_exporter_flux.html">sommier_exporter_flux()</a></code> s’arrête en nommant les entrées corrigées plusieurs fois (écritures antérieures), au lieu d’écrire un paquet que nemeton refuse en bloc.</li>
+<li>
+<strong>Codes d’essence</strong> (décision de Pascal du 2026-12-07) : le registre garde le libellé saisi tel quel (<code><a href="../reference/registre5_coupe.html">registre5_coupe()</a></code>, <code><a href="../reference/registre7_ecriture.html">registre7_ecriture()</a></code> inchangés) ; <code><a href="../reference/sommier_essences.html">sommier_essences()</a></code> <strong>propose</strong> le code à quatre lettres (référentiel <code>inst/extdata/essences_p1.csv</code>, copie des <code>code_p1</code> de nemeton, source dans <code>essences_p1.SOURCES</code>, comparée à nemeton par <code>test-essences.R</code>), et le code choisi est enregistré tel quel. La traduction du libellé en code se fait à l’export seulement (« Chêne sessile » donne <code>QUPE</code>) ; un texte inconnu reste libre. La normalisation ne dépend pas de la langue de la machine.</li>
+<li>
+<strong>Export</strong> : <code>date_evenement</code> via <code>to_char(..., 'YYYY-MM-DD')</code> ; description d’<code>essence</code> du descripteur corrigée. L’<code>enum</code> de <code>poste</code> reste fermé : le test d’acceptation de la 178 l’exige (<code>expect_setequal</code>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2026.12.1" id="sommier-2026121-2026-12-06">sommieR 2026.12.1 (2026-12-06)<a class="anchor" aria-label="anchor" href="#sommier-2026121-2026-12-06"></a></h2>
 <p>Export du paquet de flux vers nemeton (mission 182, lot 1 « Valeur &amp; risque », spec 076, contrat des flux 1.0, annexe B n° 14).</p>

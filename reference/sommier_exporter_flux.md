@@ -75,11 +75,13 @@ celui declare par
 [`foret_regime_tva_definir()`](https://pobsteta.github.io/sommieR/reference/foret_regime_tva_definir.md)
 (`inconnu` par defaut, jamais deduit).
 
-**`essence`** est exportee telle que saisie : le contrat attend un code
-a quatre lettres, et aucun code n'est invente ici. Une essence saisie en
-libelle libre n'a pas de prix cote lecteur tant que
-`correspondance_essences.csv` (non produite par cette version) ne la
-traduit pas. **`tiers`** n'est jamais exporte (donnee personnelle).
+**`essence`** porte le code a quatre lettres du referentiel
+([`sommier_essences()`](https://pobsteta.github.io/sommieR/reference/sommier_essences.md))
+quand le libelle ou le code saisi y figure, y compris pour une entree
+ecrite avant avec le libelle ; sinon le texte libre, tel que saisi, qui
+n'a pas de prix cote lecteur (`correspondance_essences.csv` n'est pas
+produite par cette version). Aucun code n'est invente. **`tiers`** n'est
+jamais exporte (donnee personnelle).
 
 ## See also
 
