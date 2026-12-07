@@ -174,7 +174,7 @@ test_that("un ug_uuid inconnu est refuse au registre 7", {
     foret_id = foret, registre = 7L, date_evenement = "2026-03-12",
     auteur = "agent-01", ug_uuid = uuid_v4(),
     payload = registre7_ecriture("bois_sur_pied", 2026, 100))
-  expect_error(sommier_ajouter(con, e))
+  expect_error(sommier_ajouter(con, e), "n.appartient pas a la foret")
   expect_equal(nrow(sommier_lire(con, foret)), 0L)
 })
 

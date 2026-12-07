@@ -1,0 +1,12 @@
+essences_p1.csv
+
+Copie, reduite aux lignes qui ont un `code_p1` (colonnes code_p1, lib_espar,
+espece_sci), de :
+
+  depot   : nemeton (~/dev/nemeton)
+  fichier : inst/extdata/ifn_espar_correspondance.csv
+  commit  : 3c79e7632 (dernier commit touchant ce fichier au moment de la copie)
+  licence : IGN espar-cdref13 (Etalab v2.0), pivot nom latin
+
+Aucun code n'est invente dans sommieR. tests/testthat/test-essences.R compare
+cette copie au fichier de nemeton quand le paquet est installe.

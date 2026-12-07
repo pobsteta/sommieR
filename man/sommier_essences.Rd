@@ -7,7 +7,8 @@
 sommier_essences(texte = NULL)
 }
 \arguments{
-\item{texte}{Texte saisi, ou \code{NULL} pour tout le referentiel.}
+\item{texte}{Texte saisi (ou vecteur de textes), ou \code{NULL} pour tout le
+referentiel.}
 }
 \value{
 Un \code{data.frame} : \code{code_p1}, \code{lib_espar}, \code{espece_sci}.
@@ -16,13 +17,16 @@ Un \code{data.frame} : \code{code_p1}, \code{lib_espar}, \code{espece_sci}.
 Rend le referentiel des essences a code de quatre lettres (\code{code_p1}, celui
 que nemeton utilise pour ses prix), ou, si \code{texte} est donne, les lignes
 qui lui correspondent : le code lui-meme, le libelle exact, ou un libelle
-qui le contient (sans tenir compte de la casse ni des accents).
+qui le contient (sans tenir compte de la casse ni des accents). \code{texte}
+peut etre un vecteur : on rend les lignes qui correspondent a l'un de ses
+elements.
 }
 \details{
-\code{\link[=registre5_coupe]{registre5_coupe()}} et \code{\link[=registre7_ecriture]{registre7_ecriture()}} acceptent toujours un texte
-libre. Un libelle ou un code connu est enregistre avec son code a quatre
-lettres ; tout autre texte est enregistre tel quel (et n'aura pas de prix
-cote nemeton). Les entrees deja ecrites ne sont jamais modifiees.
+Le registre garde ce qui est saisi : \code{\link[=registre5_coupe]{registre5_coupe()}} et
+\code{\link[=registre7_ecriture]{registre7_ecriture()}} enregistrent le libelle tel quel, ou le code si
+l'utilisateur choisit le code propose. Le libelle connu est traduit en code
+a l'export seulement (\code{\link[=sommier_exporter_flux]{sommier_exporter_flux()}}) ; un texte inconnu reste
+libre, et n'aura pas de prix cote nemeton.
 }
 \examples{
 sommier_essences("hetre")

@@ -106,15 +106,11 @@ test_that("l'essence est un texte libre, comme aux registres 5, 6 et 9", {
   # Decision de l'orchestrateur (mission 180) : le registre garde le libelle du
   # producteur ; l'export le traduit par correspondance_essences.csv (contrat).
   skip_sans_essence()
-  # Mission 194 : un code ou un libelle exactement connu du referentiel est
-  # enregistre avec son code ; tout le reste reste du texte libre.
-  attendu <- c(QUPE = "QUPE", "Chene sessile" = "QUPE", chene = "chene",
-               "Hetre / charme" = "Hetre / charme")
-  for (libre in names(attendu)) {
+  for (libre in c("QUPE", "Chene sessile", "chene", "Hetre / charme")) {
     expect_equal(
       registre7_ecriture("bois_sur_pied", 2026, 1, quantite = 1, unite = "m3",
                          essence = libre)$essence,
-      unname(attendu[[libre]]))
+      libre)
   }
 })
 

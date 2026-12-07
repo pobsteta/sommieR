@@ -29,3 +29,16 @@ test_that("l'export porte le code d'essence d'un libelle connu, ecrit avant", {
                    essence = "Feuillus divers")
   expect_equal(vr_flux_depuis_entrees(e2)$essence, "Feuillus divers")
 })
+
+test_that("export : Chêne sessile saisi donne QUPE dans le paquet", {
+  e <- entrees_vr("aaaaaaaa-0000-4000-8000-000000000001", NA_character_,
+                  essence = "Chêne sessile")
+  expect_equal(vr_flux_depuis_entrees(e)$essence, "QUPE")
+  lots <- data.frame(
+    id = "bbbbbbbb-0000-4000-8000-000000000001", ug_uuid = NA_character_,
+    payload = as.character(jsonlite::toJSON(list(
+      vente_id = e$id, essence = "Chêne sessile", volume_m3 = 5,
+      classe_diametre_cm = 40), auto_unbox = TRUE)),
+    stringsAsFactors = FALSE)
+  expect_equal(vr_prelevements_depuis_lots(lots, e)$essence, "QUPE")
+})

@@ -12,10 +12,13 @@ Aucune entrée passée n'est réécrite : les empreintes sont inchangées (empre
   version), refusé à l'écriture ; `sommier_exporter_flux()` s'arrête en nommant les entrées
   corrigées plusieurs fois (écritures antérieures), au lieu d'écrire un paquet que nemeton
   refuse en bloc.
-* **Codes d'essence** : `sommier_essences()` propose le code à quatre lettres (référentiel
-  `inst/extdata/essences_p1.csv`, copie des codes `code_p1` de nemeton) ; `registre5_coupe()` et
-  `registre7_ecriture()` enregistrent un libellé ou un code connu avec son code et acceptent
-  toujours le texte libre ; l'export porte le code quand il existe.
+* **Codes d'essence** (décision de Pascal du 2026-12-07) : le registre garde le libellé saisi
+  tel quel (`registre5_coupe()`, `registre7_ecriture()` inchangés) ; `sommier_essences()`
+  **propose** le code à quatre lettres (référentiel `inst/extdata/essences_p1.csv`, copie des
+  `code_p1` de nemeton, source dans `essences_p1.SOURCES`, comparée à nemeton par
+  `test-essences.R`), et le code choisi est enregistré tel quel. La traduction du libellé en
+  code se fait à l'export seulement (« Chêne sessile » donne `QUPE`) ; un texte inconnu reste
+  libre. La normalisation ne dépend pas de la langue de la machine.
 * **Export** : `date_evenement` via `to_char(..., 'YYYY-MM-DD')` ; description d'`essence` du
   descripteur corrigée. L'`enum` de `poste` reste fermé : le test d'acceptation de la 178
   l'exige (`expect_setequal`).

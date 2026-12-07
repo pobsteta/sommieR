@@ -92,8 +92,12 @@ test_that("un lot lit la version courante de la vente, pas l'entree d'origine", 
 })
 
 test_that("un poste absent donne un message clair", {
-  con <- nouvelle_base()
-  foret <- foret_creer(con, "Foret 194 poste", "privee", surface_ha = 10)
+  # Sans base : la vente et son lot sont dans le meme lot d'ecriture, la base
+  # n'est interrogee que pour chercher une correction, qui n'existe pas.
+  testthat::local_mocked_bindings(
+    dbGetQuery = function(...) data.frame(id = character()), .package = "DBI")
+  con <- NULL
+  foret <- "00000000-0000-4000-8000-000000000194"
   sans_poste <- list(id = id194("dddddddd", "000000000001"),
                      registre = 7L, corrige_id = NULL, payload = list())
   lot <- list(id = id194("dddddddd", "000000000002"), registre = 5L,
