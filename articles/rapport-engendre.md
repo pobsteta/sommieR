@@ -60,10 +60,10 @@ vaut attestation :
 
 sommier_verifier(con, foret)
 #> Verification de chaine - sommier
-#>   foret     : 9e9784a0-4e90-4472-a6d3-c40fed533280
+#>   foret     : 0628bcb4-cfa7-415c-88e8-172b06c0e46a
 #>   entrees   : 138
 #>   seq tete  : 138
-#>   hash tete : 079a4277a2a3059cd732f71c37b1ecc37ff2dc684c66158d550944ee136ecfc3
+#>   hash tete : d6697192720257d36c158d9c42d83d57efb2012e55d8e3da55578e97ace93759
 #>   etat      : chaine intacte
 ```
 

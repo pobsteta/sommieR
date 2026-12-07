@@ -174,10 +174,10 @@ registre a bougé.
 verif <- sommier_verifier(con, foret)
 verif
 #> Verification de chaine - sommier
-#>   foret     : 9e9784a0-4e90-4472-a6d3-c40fed533280
+#>   foret     : 0628bcb4-cfa7-415c-88e8-172b06c0e46a
 #>   entrees   : 138
 #>   seq tete  : 138
-#>   hash tete : 079a4277a2a3059cd732f71c37b1ecc37ff2dc684c66158d550944ee136ecfc3
+#>   hash tete : d6697192720257d36c158d9c42d83d57efb2012e55d8e3da55578e97ace93759
 #>   etat      : chaine intacte
 ```
 
@@ -895,7 +895,7 @@ couche <- tempfile(fileext = ".geojson")
 export <- sommier_exporter_sig(con, foret, couche, format = "geojson")
 str(export)
 #> List of 3
-#>  $ chemin               : chr "/tmp/RtmpYmvpMH/file3a624d585b67.geojson"
+#>  $ chemin               : chr "/tmp/RtmpXqcIDh/file3a4c938dedd.geojson"
 #>  $ n_unites             : int 3
 #>  $ unites_sans_geometrie: chr(0)
 ```
@@ -968,10 +968,10 @@ chemin <- tempfile(fileext = ".json")
 sommier_exporter_manifeste(con, foret, chemin)
 sommier_verifier_manifeste(chemin)
 #> Verification de chaine - sommier
-#>   foret     : 9e9784a0-4e90-4472-a6d3-c40fed533280
+#>   foret     : 0628bcb4-cfa7-415c-88e8-172b06c0e46a
 #>   entrees   : 138
 #>   seq tete  : 138
-#>   hash tete : 079a4277a2a3059cd732f71c37b1ecc37ff2dc684c66158d550944ee136ecfc3
+#>   hash tete : d6697192720257d36c158d9c42d83d57efb2012e55d8e3da55578e97ace93759
 #>   etat      : chaine intacte
 #>   reserve   : revocation des certificats non verifiee : CRL et OCSP demandent le reseau
 ```
