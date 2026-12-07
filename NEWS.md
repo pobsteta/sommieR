@@ -1,4 +1,4 @@
-# sommieR 2026.12.1.9000 (en développement)
+# sommieR 2026.12.2 (2026-12-07)
 
 Intégrité à l'écriture et codes d'essence (mission 194, mineurs des relectures de #98 et #99).
 Aucune entrée passée n'est réécrite : les empreintes sont inchangées (empreintes figées dans
