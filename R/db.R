@@ -14,7 +14,7 @@ sommier_init_schema <- function(con, vues = TRUE) {
   # par 001, et 002 declare des vues qui s'appuient dessus.
   fichiers <- c("001_schema.sql", "003_geometrie.sql",
                 "004_certificat_visa.sql", "005_unicite_plant.sql",
-                "006_regime_tva.sql",
+                "006_regime_tva.sql", "007_ug_id_projet.sql",
                 if (isTRUE(vues)) "002_vues.sql")
   for (f in fichiers) {
     chemin <- system.file("sql", f, package = "sommieR")
