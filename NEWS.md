@@ -1,3 +1,5 @@
+# sommieR 2026.12.3.9000 (en développement)
+
 # sommieR 2026.12.3 (2026-12-07)
 
 * **`id_ugf` = `ug_id` du projet** (mission 204, décision de Pascal du 2026-12-07) : le paquet
