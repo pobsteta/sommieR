@@ -40,7 +40,13 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2026.12.2.9000" id="sommier-20261229000-en-développement">sommieR 2026.12.2.9000 (en développement)<a class="anchor" aria-label="anchor" href="#sommier-20261229000-en-d%C3%A9veloppement"></a></h2>
-</div>
+<ul><li>
+<strong><code>id_ugf</code> = <code>ug_id</code> du projet</strong> (mission 204, décision de Pascal du 2026-12-07) : le paquet de flux met dans <code>id_ugf</code> l’identifiant d’unité du projet de l’application (<code>ug_1</code>…), le <code>numero_affichage</code> restant le libellé. Nouvelle colonne facultative <code>ug.ug_id_projet</code> (migration <code>007_ug_id_projet.sql</code>, idempotente, ajout seul : aucune entrée réécrite, aucune empreinte modifiée), posée par <code><a href="../reference/ug_lier_projet.html">ug_lier_projet()</a></code> ou <code><a href="../reference/ug_lier_projet_depuis.html">ug_lier_projet_depuis()</a></code> (lit le <code>ugs.json</code> d’un projet, apparie à l’identique <code>onf_parcelle</code> (si elle est renseignée, sinon <code>label</code>, ou l’argument <code>colonne</code>) et <code>numero_affichage</code>, ne devine rien ; le rapport dit la colonne employée). Sans lien, repli sur le numéro d’affichage et <code>contrat$ugf_sans_lien</code> du <code>datapackage.json</code> liste les <code>ug_uuid</code> concernés.
+<ul><li>Relier de nouveau se fait dans une transaction et remplace les liens de la forêt : un échange <code>ug_1</code> / <code>ug_2</code> passe, et une unité qui perd sa correspondance est rapportée <code>lien_retire</code> (son lien est effacé, elle retombe dans <code>ugf_sans_lien</code>).</li>
+<li>
+<code>ug_lier_projet(ug_id_projet = NA)</code> défait un lien ; on ne lie qu’une unité active ; un identifiant déjà porté par une autre unité active est refusé (message « déjà porté »).</li>
+</ul></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2026.12.2" id="sommier-2026122-2026-12-07">sommieR 2026.12.2 (2026-12-07)<a class="anchor" aria-label="anchor" href="#sommier-2026122-2026-12-07"></a></h2>
 <p>Intégrité à l’écriture et codes d’essence (mission 194, mineurs des relectures de <a href="https://github.com/pobsteta/sommieR/issues/98" class="external-link">#98</a> et <a href="https://github.com/pobsteta/sommieR/issues/99" class="external-link">#99</a>). Aucune entrée passée n’est réécrite : les empreintes sont inchangées (empreintes figées dans <code>test-essences.R</code>).</p>

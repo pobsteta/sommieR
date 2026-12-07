@@ -1013,6 +1013,10 @@ Forêts, unités de gestion à identifiant stable, filiation et exercices.
   : Declarer le regime de TVA d'une foret
 - [`ug_creer()`](https://pobsteta.github.io/sommieR/reference/ug_creer.md)
   : Creation d'une unite de gestion
+- [`ug_lier_projet()`](https://pobsteta.github.io/sommieR/reference/ug_lier_projet.md)
+  : Lier une unite de gestion au projet de l'application
+- [`ug_lier_projet_depuis()`](https://pobsteta.github.io/sommieR/reference/ug_lier_projet_depuis.md)
+  : Lier les unites d'une foret a celles d'un projet
 - [`ug_lire()`](https://pobsteta.github.io/sommieR/reference/ug_lire.md)
   : Lecture d'unites de gestion
 - [`ug_scinder()`](https://pobsteta.github.io/sommieR/reference/ug_scinder.md)
