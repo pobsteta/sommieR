@@ -77,10 +77,14 @@ ug_lier_projet <- function(con, ug_uuid, ug_id_projet) {
 #' retombe dans `contrat$ugf_sans_lien` a l'export, l'ecart reste visible.
 #' Aucune entree du registre n'est touchee.
 #'
+#' Le fichier peut etre par lignes, par colonnes ou en enveloppe
+#' `{"schema_ug": 1 ou 2, "ugs": ...}` (formes ecrites par nemetonshiny) ; toute
+#' autre forme est refusee.
+#'
 #' @param con Connexion DBI.
 #' @param foret_id UUID de la foret.
 #' @param ugs Chemin d'un `ugs.json`, d'un repertoire de projet qui le
-#'   contient, ou data.frame avec `ug_id` et la colonne d'appariement.
+#'   contient (`data/ugs.json`), ou data.frame avec `ug_id` et la colonne d'appariement.
 #' @param colonne Colonne d'appariement (defaut : voir details).
 #' @return Invisiblement, un data.frame `ug_uuid`, `numero_affichage`,
 #'   `ug_id`, `ancien_ug_id`, `statut` (`lie`, `sans_correspondance`,
@@ -145,15 +149,31 @@ ug_lier_projet_depuis <- function(con, foret_id, ugs, colonne = NULL) {
   invisible(res)
 }
 
-# `ugs.json` : un fichier, ou le repertoire d'un projet qui le contient ; ou
-# un data.frame deja lu. Toutes les colonnes sont gardees (appariement).
+# `ugs.json` : un fichier, ou le repertoire d'un projet (`data/ugs.json`, ou
+# `ugs.json` a la racine) ; ou un data.frame deja lu. Toutes les colonnes sont
+# gardees (appariement). Trois formes du fichier sont lues (mission 227) :
+# par lignes (tableau d'objets), par colonnes (objet de colonnes, ecrit par
+# nemetonshiny) et enveloppe `{"schema_ug": 1 ou 2, "ugs": <colonnes>}` ; toute
+# autre forme est refusee.
 ug_projet_lire <- function(ugs) {
   if (is.character(ugs) && length(ugs) == 1L && !is.na(ugs)) {
-    if (dir.exists(ugs)) ugs <- file.path(ugs, "ugs.json")
-    if (!file.exists(ugs)) {
+    chemin <- ugs
+    if (dir.exists(chemin)) {
+      candidats <- file.path(chemin, c(file.path("data", "ugs.json"), "ugs.json"))
+      trouves <- candidats[file.exists(candidats)]
+      chemin <- if (length(trouves)) trouves[[1L]] else candidats[[1L]]
+    }
+    if (!file.exists(chemin)) {
       stop("`ugs.json` introuvable : ", ugs, ".", call. = FALSE)
     }
-    ugs <- jsonlite::fromJSON(ugs, simplifyDataFrame = TRUE)
+    x <- tryCatch(jsonlite::fromJSON(chemin, simplifyVector = FALSE),
+                  error = function(e) {
+                    stop("`ugs.json` illisible (", chemin, ") : ",
+                         conditionMessage(e), call. = FALSE)
+                  })
+    ugs <- ug_projet_table(x)
+  } else if (!is.data.frame(ugs)) {
+    ugs <- ug_projet_table(ugs)
   }
   if (!is.data.frame(ugs) || !"ug_id" %in% names(ugs)) {
     stop("`ugs` doit porter la colonne `ug_id`.", call. = FALSE)
@@ -162,6 +182,56 @@ ug_projet_lire <- function(ugs) {
              drop = FALSE]
   ugs$ug_id <- as.character(ugs$ug_id)
   ugs
+}
+
+# Cellule JSON (liste lue sans simplification) -> vecteur ; `null` = NA.
+ug_projet_vecteur <- function(col) {
+  if (!is.list(col)) col <- list(col)
+  unlist(lapply(col, function(v) {
+    if (is.null(v) || length(v) == 0L) return(NA)
+    if (is.list(v) || length(v) > 1L) {
+      stop("`ugs.json` : une cellule n'est pas une valeur simple.",
+           call. = FALSE)
+    }
+    v
+  }), use.names = FALSE)
+}
+
+# JSON lu sans simplification -> data.frame des unites, ou refus clair.
+ug_projet_table <- function(x) {
+  refus <- function(...) stop("`ugs.json` : forme non reconnue (", ...,
+                              ").", call. = FALSE)
+  if (is.data.frame(x)) return(x)
+  if (!is.list(x) || length(x) == 0L) refus("document vide ou non objet")
+  if (!is.null(names(x)) && "schema_ug" %in% names(x)) {
+    v <- x$schema_ug
+    if (!(is.numeric(v) && length(v) == 1L && is.finite(v) && v %in% c(1, 2))) {
+      refus("`schema_ug` doit valoir 1 ou 2")
+    }
+    if (!"ugs" %in% names(x)) refus("enveloppe sans `ugs`")
+    x <- x$ugs
+    if (!is.list(x) || length(x) == 0L) refus("enveloppe sans table d'unites")
+  }
+  if (is.null(names(x))) {
+    # Par lignes : tableau d'objets.
+    if (!all(vapply(x, function(l) is.list(l) && !is.null(names(l)), logical(1)))) {
+      refus("un tableau doit contenir des objets")
+    }
+    noms <- unique(unlist(lapply(x, names)))
+    cols <- lapply(noms, function(n) {
+      ug_projet_vecteur(lapply(x, function(l) l[[n]]))
+    })
+  } else {
+    # Par colonnes : objet de colonnes (un scalaire = une seule unite).
+    noms <- names(x)
+    if (anyNA(noms) || any(!nzchar(noms))) refus("colonne sans nom")
+    cols <- lapply(x, ug_projet_vecteur)
+    if (length(unique(lengths(cols))) != 1L) {
+      refus("colonnes de longueurs differentes")
+    }
+  }
+  names(cols) <- noms
+  as.data.frame(cols, stringsAsFactors = FALSE, optional = TRUE)
 }
 
 # Colonne d'appariement : celle demandee, sinon `onf_parcelle` si elle porte

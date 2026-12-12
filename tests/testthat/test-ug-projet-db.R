@@ -16,6 +16,51 @@ test_that("ug_projet_lire : data.frame, fichier et repertoire, sinon erreur clai
                "onf_parcelle")
 })
 
+fixture_projet <- function(v) testthat::test_path("fixtures", "projet-nemetonshiny", v)
+
+test_that("ug_projet_lire : forme par colonnes et enveloppe schema_ug 2 de nemetonshiny", {
+  for (v in c("v1", "v2")) {
+    # Repertoire du projet (data/ugs.json), repertoire data/ et fichier.
+    for (chemin in c(fixture_projet(v), file.path(fixture_projet(v), "data"),
+                     file.path(fixture_projet(v), "data", "ugs.json"))) {
+      u <- ug_projet_lire(chemin)
+      expect_equal(u$ug_id, c("ug_1", "ug_2"), info = chemin)
+      expect_equal(u$onf_parcelle, c("12", "13"), info = chemin)
+    }
+  }
+  u <- ug_projet_lire(fixture_projet("v2"))
+  expect_equal(u$vocation, c("production", NA))
+  expect_equal(ug_projet_colonne(u), "onf_parcelle")
+})
+
+test_that("ug_projet_lire : une seule unite, null, forme par lignes", {
+  d <- withr::local_tempdir()
+  ecrire <- function(txt) { f <- file.path(d, "ugs.json"); writeLines(txt, f); f }
+  u <- ug_projet_lire(ecrire('{"ug_id": "ug_1", "label": "A"}'))
+  expect_equal(c(u$ug_id, u$label), c("ug_1", "A"))
+  u <- ug_projet_lire(ecrire(
+    '[{"ug_id":"ug_1","label":"A"},{"ug_id":"ug_2","label":null,"x":1}]'))
+  expect_equal(u$ug_id, c("ug_1", "ug_2"))
+  expect_equal(u$label, c("A", NA))
+})
+
+test_that("ug_projet_lire : toute autre forme est refusee clairement", {
+  d <- withr::local_tempdir()
+  refus <- function(txt, msg) {
+    f <- file.path(d, "ugs.json"); writeLines(txt, f)
+    expect_error(ug_projet_lire(f), msg, info = txt)
+  }
+  refus("{}", "forme non reconnue")
+  refus("[]", "forme non reconnue")
+  refus("[1, 2]", "forme non reconnue")
+  refus('{"schema_ug": 3, "ugs": {"ug_id": ["a"]}}', "schema_ug")
+  refus('{"schema_ug": 2}', "sans `ugs`")
+  refus('{"ug_id": ["a", "b"], "label": ["A"]}', "longueurs differentes")
+  refus('{"label": ["A"]}', "ug_id")
+  refus("pas du json", "illisible")
+  expect_error(ug_projet_lire(withr::local_tempdir()), "introuvable")
+})
+
 test_that("le descripteur signale les unites sans lien", {
   dp <- vr_descripteur("f", "ht", "privee", Sys.time(),
                        ugf_sans_lien = c("u1", "u2"))
@@ -180,4 +225,25 @@ test_that("ug_lier_projet_depuis ne devine rien : sans correspondance et ambigu"
   expect_equal(DBI::dbGetQuery(
     con, "SELECT count(*)::int AS n FROM ug WHERE foret_id = $1
             AND ug_id_projet IS NOT NULL", params = list(f$foret))$n, 0L)
+})
+
+test_that("bout en bout : projet a la nemetonshiny -> liaison -> export, ug_1 / ug_2", {
+  con <- sauter_sans_base()
+  withr::defer(DBI::dbDisconnect(con))
+  sommier_init_schema(con)
+  for (v in c("v1", "v2")) {
+    f <- foret_deux_ug(con)
+    # Repertoire du projet : data/ugs.json, apparie sur onf_parcelle = 12 / 13.
+    bilan <- ug_lier_projet_depuis(con, f$foret, fixture_projet(v))
+    expect_equal(attr(bilan, "colonne"), "onf_parcelle")
+    expect_equal(bilan$statut, c("lie", "lie"))
+    d <- withr::local_tempdir()
+    sommier_exporter_flux(con, f$foret, d)
+    corr <- utils::read.csv(file.path(d, "correspondance_ugf.csv"),
+                            colClasses = "character")
+    expect_equal(corr$id_ugf[match(c(f$u1, f$u2), corr$ug_uuid)],
+                 c("ug_1", "ug_2"), info = v)
+    dp <- jsonlite::read_json(file.path(d, "datapackage.json"))
+    expect_length(dp$contrat$ugf_sans_lien, 0L)
+  }
 })
