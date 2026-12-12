@@ -201,7 +201,6 @@ ug_projet_vecteur <- function(col) {
 ug_projet_table <- function(x) {
   refus <- function(...) stop("`ugs.json` : forme non reconnue (", ...,
                               ").", call. = FALSE)
-  if (is.data.frame(x)) return(x)
   if (!is.list(x) || length(x) == 0L) refus("document vide ou non objet")
   if (!is.null(names(x)) && "schema_ug" %in% names(x)) {
     v <- x$schema_ug
