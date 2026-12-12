@@ -23,6 +23,8 @@ test_that("le descripteur signale les unites sans lien", {
   expect_length(vr_descripteur("f", "ht", "privee", Sys.time())$contrat$ugf_sans_lien, 0L)
 })
 
+fixture_projet <- function(v) testthat::test_path("fixtures", "projet-nemetonshiny", v)
+
 foret_deux_ug <- function(con) {
   foret <- foret_creer(con, "Foret a deux unites", "privee", surface_ha = 50)
   u1 <- ug_creer(con, foret, "12", "2020-01-01")
@@ -180,4 +182,25 @@ test_that("ug_lier_projet_depuis ne devine rien : sans correspondance et ambigu"
   expect_equal(DBI::dbGetQuery(
     con, "SELECT count(*)::int AS n FROM ug WHERE foret_id = $1
             AND ug_id_projet IS NOT NULL", params = list(f$foret))$n, 0L)
+})
+
+test_that("bout en bout : projet a la nemetonshiny -> liaison -> export, ug_1 / ug_2", {
+  con <- sauter_sans_base()
+  withr::defer(DBI::dbDisconnect(con))
+  sommier_init_schema(con)
+  for (v in c("v1", "v2")) {
+    f <- foret_deux_ug(con)
+    # Repertoire du projet : data/ugs.json, apparie sur onf_parcelle = 12 / 13.
+    bilan <- ug_lier_projet_depuis(con, f$foret, fixture_projet(v))
+    expect_equal(attr(bilan, "colonne"), "onf_parcelle")
+    expect_equal(bilan$statut, c("lie", "lie"))
+    d <- withr::local_tempdir()
+    sommier_exporter_flux(con, f$foret, d)
+    corr <- utils::read.csv(file.path(d, "correspondance_ugf.csv"),
+                            colClasses = "character")
+    expect_equal(corr$id_ugf[match(c(f$u1, f$u2), corr$ug_uuid)],
+                 c("ug_1", "ug_2"), info = v)
+    dp <- jsonlite::read_json(file.path(d, "datapackage.json"))
+    expect_length(dp$contrat$ugf_sans_lien, 0L)
+  }
 })

@@ -1,0 +1,13 @@
+{
+  "schema_ug": 2,
+  "ugs": {
+    "ug_id": ["ug_1", "ug_2"],
+    "label": ["UG 1", "UG 2"],
+    "surface_ha": [30.5, 19.5],
+    "type_gestion": ["reguliere", "reguliere"],
+    "groupe": [null, null],
+    "onf_parcelle": ["12", "13"],
+    "vocation": ["production", null],
+    "perte_saisie": [null, null]
+  }
+}

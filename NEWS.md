@@ -1,5 +1,12 @@
 # sommieR 2026.12.3.9000 (en développement)
 
+* **`ug_lier_projet_depuis()` lit le `ugs.json` réel d'un projet nemetonshiny** (mission 227) :
+  trouve `data/ugs.json` depuis le répertoire du projet, lit les trois formes (par lignes, par
+  colonnes, enveloppe `{"schema_ug": 1 ou 2, "ugs": …}`) et refuse toute autre forme avec un
+  message clair. Fixtures de test copiées de la forme écrite par nemetonshiny (sans dépendre
+  du paquet) ; test de bout en bout jusqu'à `correspondance_ugf.csv` (`ug_1` / `ug_2`,
+  `ugf_sans_lien` vide).
+
 # sommieR 2026.12.3 (2026-12-07)
 
 * **`id_ugf` = `ug_id` du projet** (mission 204, décision de Pascal du 2026-12-07) : le paquet

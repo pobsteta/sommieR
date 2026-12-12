@@ -12,7 +12,7 @@ ug_lier_projet_depuis(con, foret_id, ugs, colonne = NULL)
 \item{foret_id}{UUID de la foret.}
 
 \item{ugs}{Chemin d'un \code{ugs.json}, d'un repertoire de projet qui le
-contient, ou data.frame avec \code{ug_id} et la colonne d'appariement.}
+contient (\code{data/ugs.json}), ou data.frame avec \code{ug_id} et la colonne d'appariement.}
 
 \item{colonne}{Colonne d'appariement (defaut : voir details).}
 }
