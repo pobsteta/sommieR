@@ -25,8 +25,9 @@ ug_lier_projet_depuis(con, foret_id, ugs, colonne = NULL)
 
 - ugs:
 
-  Chemin d'un `ugs.json`, d'un repertoire de projet qui le contient, ou
-  data.frame avec `ug_id` et la colonne d'appariement.
+  Chemin d'un `ugs.json`, d'un repertoire de projet qui le contient
+  (`data/ugs.json`), ou data.frame avec `ug_id` et la colonne
+  d'appariement.
 
 - colonne:
 

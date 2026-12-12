@@ -86,6 +86,6 @@ sommier_verifier_chaine(entrees)
 #>   foret     : 3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
 #>   entrees   : 1
 #>   seq tete  : 1
-#>   hash tete : 2232cc8e3460fbc1ddf81be95dc117b7134fad984c48f4d0db5f43d92e3519a9
+#>   hash tete : b9db7c31672a283cb04a9e8c0054cd1ff8004f3ecfea6183dfa25bbb97aa1840
 #>   etat      : chaine intacte
 ```

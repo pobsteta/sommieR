@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sommieR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2026.12.3.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,6 +38,11 @@
       <small>Source: <a href="https://github.com/pobsteta/sommieR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2026.12.3.9000" id="sommier-20261239000-en-développement">sommieR 2026.12.3.9000 (en développement)<a class="anchor" aria-label="anchor" href="#sommier-20261239000-en-d%C3%A9veloppement"></a></h2>
+<ul><li>
+<strong><code><a href="../reference/ug_lier_projet_depuis.html">ug_lier_projet_depuis()</a></code> lit le <code>ugs.json</code> réel d’un projet nemetonshiny</strong> (mission 227) : trouve <code>data/ugs.json</code> depuis le répertoire du projet, lit les trois formes (par lignes, par colonnes, enveloppe <code>{"schema_ug": 1 ou 2, "ugs": …}</code>) et refuse toute autre forme avec un message clair. Fixtures de test copiées de la forme écrite par nemetonshiny (sans dépendre du paquet) ; test de bout en bout jusqu’à <code>correspondance_ugf.csv</code> (<code>ug_1</code> / <code>ug_2</code>, <code>ugf_sans_lien</code> vide).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2026.12.3" id="sommier-2026123-2026-12-07">sommieR 2026.12.3 (2026-12-07)<a class="anchor" aria-label="anchor" href="#sommier-2026123-2026-12-07"></a></h2>
 <ul><li>
