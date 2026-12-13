@@ -5,13 +5,13 @@
 \alias{SOMMIER_TYPES_EVENEMENT}
 \title{Types d'entree du registre 8}
 \format{
-An object of class \code{character} of length 4.
+An object of class \code{character} of length 5.
 }
 \usage{
 SOMMIER_TYPES_EVENEMENT
 }
 \description{
-Le registre 8 recouvre trois imprimes et un flux entrant :
+Le registre 8 recouvre trois imprimes, un flux entrant et le sinistre :
 \itemize{
 \item \code{phenomene} : journal chronologique des phenomenes interessant la vie de
 la foret (imprime A50K) - tempetes, incendies, crises sanitaires, gel.
@@ -21,6 +21,9 @@ la foret (imprime A50K) - tempetes, incendies, crises sanitaires, gel.
 PSG depuis la LAAAF de 2014.
 \item \code{detection} : phenomene propose par teledetection, en attente de
 validation terrain (voir \code{\link[=sommier_importer_detections]{sommier_importer_detections()}}).
+\item \code{sinistre} : sinistre subi, pour le calage du risque (voir
+\code{\link[=registre8_sinistre]{registre8_sinistre()}} et le fichier \code{sinistres.csv} de
+\code{\link[=sommier_exporter_flux]{sommier_exporter_flux()}}).
 }
 }
 \keyword{datasets}

@@ -137,6 +137,9 @@ reference:
     - registre8_tableau_chasse
     - registre8_equilibre_gibier
     - registre8_detection
+    - registre8_sinistre
+    - SOMMIER_ALEAS_SINISTRE
+    - SOMMIER_MODES_VENTE_SINISTRE
     - registre8_suite_detection
     - SOMMIER_TYPES_EVENEMENT
     - SOMMIER_NATURES_PHENOMENE

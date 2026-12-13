@@ -220,7 +220,7 @@ test_that("le retour du terrain s'importe une fois ; non vu n'ecrit rien", {
   expect_equal(e$id, u[[1L]])
   expect_equal(e$ndp, 0L)
   expect_equal(e$corrige_id, f$reconfort)
-  expect_equal(e$schema_version, "r8-1.3.0")
+  expect_equal(e$schema_version, "r8-1.4.0")
   expect_equal(e$payload$statut_detection, "confirme")
   expect_equal(e$payload$nature, "crise_sanitaire")
   expect_equal(e$payload$geometrie$type, "Point")
