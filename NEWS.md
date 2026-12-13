@@ -1,5 +1,16 @@
 # sommieR 2026.12.3.9000 (en développement)
 
+* **Sinistres et `sinistres.csv` du paquet de flux, contrat 1.1** (mission 248) : nouveau
+  type d'entrée `sinistre` du registre 8, construit par `registre8_sinistre()` (alea,
+  exceptionnel, volumes, valeurs, `id_flux` vers une vente du registre 7…). Mêmes garanties
+  que les autres registres : ajout seul, chaîne de hachages, correction par une nouvelle
+  entrée portant `corrige_id` (une entrée ne se corrige qu'une fois ; un sinistre ne corrige
+  qu'un sinistre), aucun effacement. Version de schéma du registre 8 : `r8-1.4.0` (les
+  entrées passées gardent leur version et leur hachage). `sommier_exporter_flux()` écrit
+  `sinistres.csv` et déclare la ressource (`exhaustif`, `annees_observees`) quand il y a un
+  sinistre ou que `sinistres_exhaustif` / `annees_observees` est donné ; le contrat passe
+  alors à `1.1`. Sans sinistre ni déclaration, le paquet reste **1.0**, identique à avant.
+
 * **`ug_lier_projet_depuis()` lit le `ugs.json` réel d'un projet nemetonshiny** (mission 227) :
   trouve `data/ugs.json` depuis le répertoire du projet, lit les trois formes (par lignes, par
   colonnes, enveloppe `{"schema_ug": 1 ou 2, "ugs": …}`) et refuse toute autre forme avec un

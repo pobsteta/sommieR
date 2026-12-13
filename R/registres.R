@@ -133,6 +133,8 @@ SOMMIER_TYPES_MARTELES <- c("martelage", "produit_accidentel", "bois_delivre")
 #' Le registre 6 est passe en `1.3.0` avec les plants pointes : un type d'entree
 #' `plant`, et l'etat des plants porte par le controle. Les entrees ecrites
 #' sous `r6-1.2.0` gardent leur version, et leur hachage ne change pas.
+#' Le registre 8 est passe en `1.4.0` avec le sinistre (mission 248) ; les
+#' entrees anterieures gardent leur version et leur hachage.
 #' Le registre 9 est passe en `1.3.0` quand une espece a pu porter son
 #' `CD_NOM` de TAXREF ; les fiches anterieures, sans `cd_nom`, restent valides.
 #'
@@ -140,7 +142,7 @@ SOMMIER_TYPES_MARTELES <- c("martelage", "produit_accidentel", "bois_delivre")
 SOMMIER_SCHEMA_VERSIONS <- c(
   "1" = "r1-1.2.0", "2" = "r2-1.4.0", "3" = "r3-1.1.0",
   "4" = "r4-1.2.0", "5" = "r5-1.4.0", "6" = "r6-1.3.0",
-  "7" = "r7-1.2.0", "8" = "r8-1.3.0", "9" = "r9-1.3.0"
+  "7" = "r7-1.2.0", "8" = "r8-1.4.0", "9" = "r9-1.3.0"
 )
 
 #' Payload du registre 5 - coupes et recoltes

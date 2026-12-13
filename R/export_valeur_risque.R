@@ -1,4 +1,4 @@
-#' Export du paquet de flux vers nemeton (contrat 1.0)
+#' Export du paquet de flux vers nemeton (contrat 1.0, 1.1 avec sinistres)
 #'
 #' @description
 #' Ecrit, dans un repertoire, le paquet de fichiers que `nemeton` lit pour
@@ -14,6 +14,11 @@
 #'   l'objet `contrat` (version, producteur, date d'export, foret, monnaie,
 #'   regime de TVA, statut de la foret).
 #'
+#' * `sinistres.csv` (contrat 1.1, additif) : une ligne par sinistre du
+#'   registre 8 ([registre8_sinistre()]), ecrit seulement s'il y a un sinistre
+#'   ou si `sinistres_exhaustif` ou `annees_observees` est donne. Sans cela le
+#'   paquet reste un paquet **1.0** valide, identique a celui d'avant.
+#'
 #' @details
 #' Le contrat est un paquet de fichiers, pas une API : `sommieR` exporte sans
 #' `nemeton`, qui ne depend pas de `sommieR`.
@@ -23,6 +28,13 @@
 #' lecteur ecarte la remplacee (contrat § 6). Rien n'est corrige a l'export.
 #' L'`id_flux` est l'`id` de l'entree de sommier, stable d'un export a
 #' l'autre.
+#'
+#' **Sinistres.** `id_sinistre` est l'`id` de l'entree ; `corrige_id` celui de
+#' l'entree remplacee ; toutes les entrees sont exportees, le lecteur ecarte la
+#' remplacee. `exceptionnel` s'ecrit `oui` / `non`. Le descripteur porte, sur
+#' la ressource `sinistres`, `exhaustif` et `annees_observees` (cette derniere
+#' absente tant qu'elle n'est pas donnee : nemeton ne cale pas sans elle) ; le
+#' `contrat_version` passe a `1.1`.
 #'
 #' **Lots.** Un lot est l'entree courante `coupe_realisee` du registre 5 qui
 #' porte un `vente_id` ; son `id_prelevement` est l'`id` de cette entree. Si la
@@ -54,14 +66,33 @@
 #'   sont ecrits, en remplacant ceux du meme nom.
 #' @param exporte_le Date-heure de l'export (defaut : maintenant), pour un
 #'   export reproductible en test.
+#' @param sinistres_exhaustif Le proprietaire declare-t-il tous ses sinistres ?
+#'   (`TRUE` ou `FALSE`) ; `NULL` (defaut) : non declare, ecrit `false` au
+#'   descripteur. Declare `TRUE` sans aucun sinistre, il dit « aucun sinistre ».
+#' @param annees_observees Nombre d'annees couvertes par l'historique des
+#'   sinistres (entier >= 1), obligatoire pour que nemeton cale ses
+#'   probabilites ; `NULL` (defaut) : absent du descripteur, pas de calage.
 #' @return Invisiblement, les chemins des fichiers ecrits (vecteur nomme
-#'   `flux`, `prelevements`, `correspondance_ugf`, `datapackage`).
+#'   `flux`, `prelevements`, `correspondance_ugf`, `datapackage`, et
+#'   `sinistres` s'il est ecrit).
 #'
 #' @seealso [foret_regime_tva()], [registre7_ecriture()], [registre5_coupe()]
 #' @export
 sommier_exporter_flux <- function(con, foret_id, chemin,
-                                  exporte_le = Sys.time()) {
+                                  exporte_le = Sys.time(),
+                                  sinistres_exhaustif = NULL,
+                                  annees_observees = NULL) {
   foret_id <- valider_uuid(foret_id, "foret_id")
+  if (!is.null(sinistres_exhaustif) &&
+      (!is.logical(sinistres_exhaustif) || length(sinistres_exhaustif) != 1L ||
+       is.na(sinistres_exhaustif))) {
+    stop("`sinistres_exhaustif` doit valoir TRUE, FALSE ou NULL.",
+         call. = FALSE)
+  }
+  if (!is.null(annees_observees)) {
+    annees_observees <- valider_entier(annees_observees, "annees_observees",
+                                       min = 1)
+  }
   if (!is.character(chemin) || length(chemin) != 1L || is.na(chemin) ||
       !nzchar(chemin)) {
     stop("`chemin` doit etre un chemin de repertoire.", call. = FALSE)
@@ -97,7 +128,26 @@ sommier_exporter_flux <- function(con, foret_id, chemin,
   )
   prelevements <- vr_prelevements_depuis_lots(lots, entrees)
 
-  ugs <- unique(c(flux$ug_uuid, prelevements$ug_uuid))
+  sin <- DBI::dbGetQuery(
+    con,
+    "SELECT id::text AS id, corrige_id::text AS corrige_id,
+            ug_uuid::text AS ug_uuid,
+            to_char(date_evenement, 'YYYY-MM-DD') AS date_evenement,
+            payload::text AS payload
+       FROM entree_sommier
+      WHERE foret_id = $1 AND registre = 8
+        AND payload ->> 'type_entree' = 'sinistre'
+      ORDER BY seq",
+    params = list(foret_id)
+  )
+  # Un paquet sans sinistre et sans declaration reste un paquet 1.0 ; le
+  # fichier existe des qu'il y a un sinistre ou une declaration (un fichier
+  # vide declare exhaustif dit « aucun sinistre »).
+  avec_sinistres <- nrow(sin) > 0L || !is.null(sinistres_exhaustif) ||
+    !is.null(annees_observees)
+  sinistres <- if (avec_sinistres) vr_sinistres_depuis_entrees(sin)
+
+  ugs <- unique(c(flux$ug_uuid, prelevements$ug_uuid, sinistres$ug_uuid))
   ugs <- ugs[nzchar(ugs)]
   sans_lien <- character()
   correspondance <- data.frame(ug_uuid = character(), id_ugf = character(),
@@ -131,7 +181,10 @@ sommier_exporter_flux <- function(con, foret_id, chemin,
     regime_tva = as.character(foret$regime_tva[[1L]]),
     statut_foret = if (foret$regime[[1L]] == "privee") "privee" else "publique",
     exporte_le = exporte_le,
-    ugf_sans_lien = sans_lien
+    ugf_sans_lien = sans_lien,
+    avec_sinistres = avec_sinistres,
+    sinistres_exhaustif = isTRUE(sinistres_exhaustif),
+    annees_observees = annees_observees
   )
 
   dir.create(chemin, recursive = TRUE, showWarnings = FALSE)
@@ -144,6 +197,14 @@ sommier_exporter_flux <- function(con, foret_id, chemin,
   vr_ecrire_csv(flux, chemins[["flux"]])
   vr_ecrire_csv(prelevements, chemins[["prelevements"]])
   vr_ecrire_csv(correspondance, chemins[["correspondance_ugf"]])
+  if (avec_sinistres) {
+    chemins[["sinistres"]] <- file.path(chemin, "sinistres.csv")
+    vr_ecrire_csv(sinistres, chemins[["sinistres"]])
+  } else if (file.exists(file.path(chemin, "sinistres.csv"))) {
+    # Un ancien export ne doit pas laisser un fichier que le descripteur ne
+    # declare plus (une ressource n'existe que declaree, contrat § 7).
+    unlink(file.path(chemin, "sinistres.csv"))
+  }
   writeLines(
     jsonlite::toJSON(descripteur, auto_unbox = TRUE, pretty = TRUE,
                      null = "null"),
@@ -157,6 +218,12 @@ COLONNES_FLUX_VR <- c(
   "id_flux", "corrige_id", "reprise", "ndp", "poste", "sens", "rubrique",
   "date_evenement", "exercice", "montant_eur", "quantite", "unite", "essence",
   "ug_uuid", "reference", "libelle", "dispositif_fiscal"
+)
+COLONNES_SINISTRES_VR <- c(
+  "id_sinistre", "id_evenement", "date_evenement", "alea", "exceptionnel",
+  "ug_uuid", "essence", "surface_ha", "volume_sinistre_m3",
+  "volume_recupere_m3", "mode_vente", "valeur_recuperee_eur",
+  "indemnite_assurance_eur", "id_flux", "corrige_id", "commentaire"
 )
 COLONNES_PRELEVEMENTS_VR <- c(
   "id_prelevement", "id_flux", "essence", "classe_diametre_cm", "volume_m3",
@@ -242,6 +309,46 @@ vr_flux_depuis_entrees <- function(entrees) {
   do.call(rbind, lignes)[, COLONNES_FLUX_VR, drop = FALSE]
 }
 
+# Les entrees `sinistre` du registre 8 deviennent la table `sinistres.csv`
+# (contrat 1.1). `id_sinistre` est l'id de l'entree, `corrige_id` celui de
+# l'entree remplacee ; toutes les entrees sont exportees, corrigees comprises,
+# le lecteur ecarte la remplacee (comme pour `flux.csv`).
+vr_sinistres_depuis_entrees <- function(entrees) {
+  if (nrow(entrees) == 0L) {
+    return(vr_table_vide(COLONNES_SINISTRES_VR))
+  }
+  cibles <- entrees$corrige_id[!is.na(entrees$corrige_id) &
+                                 nzchar(entrees$corrige_id)]
+  doubles <- unique(cibles[duplicated(cibles)])
+  if (length(doubles)) {
+    stop("Export impossible : des sinistres sont corriges plus d'une fois (",
+         paste(doubles, collapse = ", "), ").", call. = FALSE)
+  }
+  lignes <- lapply(seq_len(nrow(entrees)), function(i) {
+    p <- jsonlite::fromJSON(entrees$payload[[i]], simplifyVector = FALSE)
+    data.frame(
+      id_sinistre = entrees$id[[i]],
+      id_evenement = vr_texte(p$id_evenement),
+      date_evenement = vr_texte(entrees$date_evenement[[i]]),
+      alea = vr_texte(p$alea),
+      exceptionnel = if (isTRUE(p$exceptionnel)) "oui" else "non",
+      ug_uuid = vr_texte(entrees$ug_uuid[[i]]),
+      essence = essence_vers_code(vr_texte(p$essence)),
+      surface_ha = vr_nombre(p$surface_ha),
+      volume_sinistre_m3 = vr_nombre(p$volume_sinistre_m3),
+      volume_recupere_m3 = vr_nombre(p$volume_recupere_m3),
+      mode_vente = vr_texte(p$mode_vente),
+      valeur_recuperee_eur = vr_nombre(p$valeur_recuperee_eur),
+      indemnite_assurance_eur = vr_nombre(p$indemnite_assurance_eur),
+      id_flux = vr_texte(p$id_flux),
+      corrige_id = vr_texte(entrees$corrige_id[[i]]),
+      commentaire = vr_texte(p$commentaire),
+      stringsAsFactors = FALSE
+    )
+  })
+  do.call(rbind, lignes)[, COLONNES_SINISTRES_VR, drop = FALSE]
+}
+
 # Entree courante de la chaine de corrections qui part de `id` : la vente
 # corrigee est remplacee par celle qui la corrige, de proche en proche.
 vr_vente_courante <- function(id, entrees) {
@@ -315,7 +422,10 @@ champ_vr <- function(nom, type, ..., obligatoire = FALSE, description = NULL) {
 # Le descripteur `datapackage.json` : ressources, Table Schema et objet
 # `contrat` (contrat § 1 a 4).
 vr_descripteur <- function(foret_id, regime_tva, statut_foret, exporte_le,
-                           ugf_sans_lien = character()) {
+                           ugf_sans_lien = character(),
+                           avec_sinistres = FALSE,
+                           sinistres_exhaustif = FALSE,
+                           annees_observees = NULL) {
   vers_ugf <- list(list(
     fields = "ug_uuid",
     reference = list(resource = "correspondance_ugf", fields = "ug_uuid")
@@ -384,6 +494,44 @@ vr_descripteur <- function(foret_id, regime_tva, statut_foret, exporte_le,
     ),
     primaryKey = "ug_uuid"
   )
+  schema_sinistres <- list(
+    fields = list(
+      champ_vr("id_sinistre", "string", obligatoire = TRUE,
+               description = "entree_sommier.id de l'entree du registre 8"),
+      champ_vr("id_evenement", "string",
+               description = "regroupe une crise sur plusieurs exercices"),
+      champ_vr("date_evenement", "date", obligatoire = TRUE,
+               description = "l'exercice est l'annee"),
+      champ_vr("alea", "string", obligatoire = TRUE,
+               enum = as.list(SOMMIER_ALEAS_SINISTRE)),
+      champ_vr("exceptionnel", "string", obligatoire = TRUE,
+               enum = list("oui", "non"),
+               description = "oui : perte catastrophique ; non : perte naturelle"),
+      champ_vr("ug_uuid", "string", description = "vide = echelle foret"),
+      champ_vr("essence", "string",
+               description = "code a quatre lettres quand le libelle est connu"),
+      champ_vr("surface_ha", "number", minimum = 0),
+      champ_vr("volume_sinistre_m3", "number", obligatoire = TRUE, minimum = 0),
+      champ_vr("volume_recupere_m3", "number", minimum = 0,
+               description = "au plus le volume sinistre"),
+      champ_vr("mode_vente", "string", enum = as.list(SOMMIER_MODES_VENTE_SINISTRE)),
+      champ_vr("valeur_recuperee_eur", "number", minimum = 0,
+               description = "HT"),
+      champ_vr("indemnite_assurance_eur", "number", minimum = 0,
+               description = "HT"),
+      champ_vr("id_flux", "string",
+               description = "flux de vente du bois sinistre, s'il existe"),
+      champ_vr("corrige_id", "string",
+               description = "id_sinistre de l'entree remplacee"),
+      champ_vr("commentaire", "string")
+    ),
+    primaryKey = "id_sinistre",
+    foreignKeys = c(
+      vers_ugf,
+      list(list(fields = "id_flux",
+                reference = list(resource = "flux", fields = "id_flux")))
+    )
+  )
   ressource <- function(nom, schema) {
     list(
       name = nom, path = paste0(nom, ".csv"),
@@ -391,15 +539,23 @@ vr_descripteur <- function(foret_id, regime_tva, statut_foret, exporte_le,
       mediatype = "text/csv", encoding = "utf-8", schema = schema
     )
   }
+  ressources <- list(ressource("flux", schema_flux),
+                     ressource("prelevements", schema_prelevements),
+                     ressource("correspondance_ugf", schema_ugf))
+  if (avec_sinistres) {
+    r <- ressource("sinistres", schema_sinistres)
+    r$exhaustif <- isTRUE(sinistres_exhaustif)
+    if (!is.null(annees_observees)) r$annees_observees <- annees_observees
+    ressources <- c(ressources, list(r))
+  }
   list(
     name = "sommier-flux",
-    title = "Flux du registre 7 du sommier (contrat des flux 1.0)",
+    title = paste0("Flux du registre 7 du sommier (contrat des flux ",
+                   if (avec_sinistres) "1.1" else "1.0", ")"),
     profile = "tabular-data-package",
-    resources = list(ressource("flux", schema_flux),
-                     ressource("prelevements", schema_prelevements),
-                     ressource("correspondance_ugf", schema_ugf)),
+    resources = ressources,
     contrat = list(
-      contrat_version = "1.0",
+      contrat_version = if (avec_sinistres) "1.1" else "1.0",
       producteur = paste("sommieR",
                          as.character(utils::packageVersion("sommieR"))),
       exporte_le = format(as.POSIXct(exporte_le, tz = "UTC"),

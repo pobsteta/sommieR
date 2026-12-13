@@ -4,7 +4,14 @@
 \alias{sommier_exporter_flux}
 \title{Export du paquet de flux vers nemeton (contrat 1.0)}
 \usage{
-sommier_exporter_flux(con, foret_id, chemin, exporte_le = Sys.time())
+sommier_exporter_flux(
+  con,
+  foret_id,
+  chemin,
+  exporte_le = Sys.time(),
+  sinistres_exhaustif = NULL,
+  annees_observees = NULL
+)
 }
 \arguments{
 \item{con}{Connexion DBI.}
@@ -16,10 +23,19 @@ sont ecrits, en remplacant ceux du meme nom.}
 
 \item{exporte_le}{Date-heure de l'export (defaut : maintenant), pour un
 export reproductible en test.}
+
+\item{sinistres_exhaustif}{Le proprietaire declare-t-il tous ses sinistres ?
+(\code{TRUE} ou \code{FALSE}) ; \code{NULL} (defaut) : non declare, ecrit \code{false} au
+descripteur. Declare \code{TRUE} sans aucun sinistre, il dit « aucun sinistre ».}
+
+\item{annees_observees}{Nombre d'annees couvertes par l'historique des
+sinistres (entier >= 1), obligatoire pour que nemeton cale ses
+probabilites ; \code{NULL} (defaut) : absent du descripteur, pas de calage.}
 }
 \value{
 Invisiblement, les chemins des fichiers ecrits (vecteur nomme
-\code{flux}, \code{prelevements}, \code{correspondance_ugf}, \code{datapackage}).
+\code{flux}, \code{prelevements}, \code{correspondance_ugf}, \code{datapackage}, et
+\code{sinistres} s'il est ecrit).
 }
 \description{
 Ecrit, dans un repertoire, le paquet de fichiers que \code{nemeton} lit pour
@@ -34,9 +50,18 @@ gestion citee par un flux ou un lot ;
 \item \code{datapackage.json} : le descripteur, avec les schemas de tables et
 l'objet \code{contrat} (version, producteur, date d'export, foret, monnaie,
 regime de TVA, statut de la foret).
+\item \code{sinistres.csv} (contrat 1.1, additif) : une ligne par sinistre du
+registre 8 (\code{\link[=registre8_sinistre]{registre8_sinistre()}}), ecrit seulement s'il y a un sinistre
+ou si \code{sinistres_exhaustif} ou \code{annees_observees} est donne. Sans cela le
+paquet reste un paquet \strong{1.0} valide, identique a celui d'avant.
 }
 }
 \details{
+**Sinistres.** \code{id_sinistre} est l'\code{id} de l'entree ; \code{corrige_id} celui de
+l'entree remplacee ; \code{exceptionnel} s'ecrit \code{oui} / \code{non} ; le descripteur porte
+\code{exhaustif} et \code{annees_observees} sur la ressource \code{sinistres}, et
+\code{contrat_version} passe a \code{1.1}.
+
 Le contrat est un paquet de fichiers, pas une API : \code{sommieR} exporte sans
 \code{nemeton}, qui ne depend pas de \code{sommieR}.
 

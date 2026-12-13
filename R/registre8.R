@@ -1,7 +1,7 @@
 #' Types d'entree du registre 8
 #'
 #' @description
-#' Le registre 8 recouvre trois imprimes et un flux entrant :
+#' Le registre 8 recouvre trois imprimes, un flux entrant et le sinistre :
 #'
 #' * `phenomene` : journal chronologique des phenomenes interessant la vie de
 #'   la foret (imprime A50K) - tempetes, incendies, crises sanitaires, gel.
@@ -11,10 +11,13 @@
 #'   PSG depuis la LAAAF de 2014.
 #' * `detection` : phenomene propose par teledetection, en attente de
 #'   validation terrain (voir [sommier_importer_detections()]).
+#' * `sinistre` : sinistre subi, pour le calage du risque (voir
+#'   [registre8_sinistre()] et le fichier `sinistres.csv` de
+#'   [sommier_exporter_flux()]).
 #'
 #' @export
 SOMMIER_TYPES_EVENEMENT <- c(
-  "phenomene", "tableau_chasse", "equilibre_gibier", "detection"
+  "phenomene", "tableau_chasse", "equilibre_gibier", "detection", "sinistre"
 )
 
 #' Natures de phenomene (imprime A50K)
@@ -310,7 +313,8 @@ registre8_depuis_payload <- function(payload) {
     phenomene        = registre8_phenomene,
     tableau_chasse   = registre8_tableau_chasse,
     equilibre_gibier = registre8_equilibre_gibier,
-    detection        = registre8_detection
+    detection        = registre8_detection,
+    sinistre         = registre8_sinistre
   ), arguments)
 }
 

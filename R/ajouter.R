@@ -78,6 +78,7 @@ sommier_ajouter <- function(con, entrees) {
     verifier_ug_des_entrees(con, foret_id, entrees)
     verifier_corrections_uniques(con, foret_id, entrees)
     verifier_ventes_des_lots(con, foret_id, entrees)
+    verifier_sinistres(con, foret_id, entrees)
 
     chainees <- sommier_chainer(entrees, seq_depart = seq_depart,
                                 hash_prev = hash_prev)
