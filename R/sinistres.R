@@ -6,6 +6,11 @@
 SOMMIER_ALEAS_SINISTRE <- c("incendie", "tempete", "secheresse_sanitaire",
                             "autre")
 
+# Alea dont la perte est dite exceptionnelle (catastrophique) par defaut
+# (D46 : tempete, incendie, crise de scolytes = secheresse_sanitaire).
+SOMMIER_ALEAS_SINISTRE_EXCEPTIONNELS <- c("incendie", "tempete",
+                                          "secheresse_sanitaire")
+
 #' Modes de vente du bois sinistre
 #' @export
 SOMMIER_MODES_VENTE_SINISTRE <- c("sur_pied", "faconne")
@@ -32,9 +37,13 @@ SOMMIER_MODES_VENTE_SINISTRE <- c("sur_pied", "faconne")
 #' concerne la foret entiere ; avec, une unite de gestion de cette foret.
 #'
 #' @param alea L'un de [SOMMIER_ALEAS_SINISTRE].
-#' @param exceptionnel `TRUE` pour une perte catastrophique, `FALSE` pour une
-#'   perte naturelle.
 #' @param volume_sinistre_m3 Volume sinistre, en m3 (positif ou nul).
+#' @param exceptionnel `TRUE` pour une perte catastrophique, `FALSE` pour une
+#'   perte naturelle. Par defaut (`NULL`), selon la decision D46 de la spec
+#'   du lot 3 : `TRUE` pour `tempete`, `incendie` et `secheresse_sanitaire`
+#'   (qui couvre les crises de scolytes), `FALSE` pour `autre`. Le
+#'   gestionnaire peut forcer l'une ou l'autre valeur ; la valeur retenue
+#'   est ecrite dans l'entree.
 #' @param id_evenement Identifiant libre qui regroupe une crise sur plusieurs
 #'   exercices (facultatif).
 #' @param essence Essence (facultatif), en texte libre : l'export la traduit
@@ -60,14 +69,16 @@ SOMMIER_MODES_VENTE_SINISTRE <- c("sur_pied", "faconne")
 #'
 #' @examples
 #' registre8_sinistre(
-#'   alea = "tempete", exceptionnel = TRUE, volume_sinistre_m3 = 850,
-#'   id_evenement = "lothar-1999", essence = "EPC", surface_ha = 12
+#'   alea = "tempete", volume_sinistre_m3 = 850,
+#'   id_evenement = "lothar-1999", essence = "PIAB", surface_ha = 12
 #' )
+#' # une tempete est exceptionnelle par defaut ; on peut le forcer
+#' registre8_sinistre("tempete", 40, exceptionnel = FALSE)
 #'
 #' @export
 registre8_sinistre <- function(alea,
-                               exceptionnel,
                                volume_sinistre_m3,
+                               exceptionnel = NULL,
                                id_evenement = NULL,
                                essence = NULL,
                                surface_ha = NULL,
@@ -77,17 +88,19 @@ registre8_sinistre <- function(alea,
                                indemnite_assurance_eur = NULL,
                                id_flux = NULL,
                                commentaire = NULL) {
-  if (!is.logical(exceptionnel) || length(exceptionnel) != 1L ||
-      is.na(exceptionnel)) {
-    stop("`exceptionnel` doit valoir TRUE ou FALSE.", call. = FALSE)
+  alea <- valider_choix(alea, "alea", SOMMIER_ALEAS_SINISTRE)
+  if (is.null(exceptionnel)) {
+    exceptionnel <- alea %in% SOMMIER_ALEAS_SINISTRE_EXCEPTIONNELS
+  } else if (!is.logical(exceptionnel) || length(exceptionnel) != 1L ||
+             is.na(exceptionnel)) {
+    stop("`exceptionnel` doit valoir TRUE, FALSE ou NULL.", call. = FALSE)
   }
   volume <- valider_nombre(volume_sinistre_m3, "volume_sinistre_m3", min = 0)
   compacter(list(
     type_entree             = "sinistre",
     id_evenement            = si_present(id_evenement, valider_texte,
                                          "id_evenement"),
-    alea                    = valider_choix(alea, "alea",
-                                            SOMMIER_ALEAS_SINISTRE),
+    alea                    = alea,
     exceptionnel            = exceptionnel,
     essence                 = si_present(essence, valider_texte, "essence"),
     surface_ha              = si_present(surface_ha, valider_nombre,
@@ -111,9 +124,11 @@ registre8_sinistre <- function(alea,
 }
 
 # A l'ecriture : (1) `id_flux` renvoie a une entree du registre 7 de la meme
-# foret (deja inscrite, ou ecrite plus tot dans le meme lot) ; (2) un sinistre
-# ne corrige qu'un sinistre. Le lien se verifie a l'ecriture ; apres, le
-# registre est en ajout seul.
+# foret (deja inscrite, ou ecrite plus tot dans le meme lot) ; (2) la
+# correction ne passe pas d'un type a l'autre : un sinistre ne corrige qu'un
+# sinistre, et aucune entree qui n'est pas un sinistre n'en corrige un (sinon
+# le sinistre sortirait de la vue courante en restant dans `sinistres.csv`).
+# Le lien se verifie a l'ecriture ; apres, le registre est en ajout seul.
 verifier_sinistres <- function(con, foret_id, entrees) {
   est_sinistre <- function(e) {
     identical(as.integer(e$registre), 8L) &&
@@ -121,8 +136,8 @@ verifier_sinistres <- function(con, foret_id, entrees) {
   }
   for (i in seq_along(entrees)) {
     e <- entrees[[i]]
-    if (!est_sinistre(e)) next
-    flux <- e$payload$id_flux
+    sin <- est_sinistre(e)
+    flux <- if (sin) e$payload$id_flux
     if (!is.null(flux)) {
       cour <- version_courante(con, foret_id, flux, entrees[seq_len(i - 1L)])
       if (is.null(cour) || !identical(cour$registre, 7L)) {
@@ -131,24 +146,29 @@ verifier_sinistres <- function(con, foret_id, entrees) {
       }
     }
     cible <- e$corrige_id
-    if (!is.null(cible) && !is.na(cible) && nzchar(cible)) {
-      avant <- Filter(function(x) identical(x$id, cible),
-                      entrees[seq_len(i - 1L)])
-      if (length(avant)) {
-        ok <- est_sinistre(avant[[1L]])
-      } else {
-        r <- DBI::dbGetQuery(
-          con,
-          "SELECT registre, payload ->> 'type_entree' AS type_entree
-             FROM entree_sommier WHERE id = $1 AND foret_id = $2",
-          params = list(cible, foret_id))
-        ok <- nrow(r) == 1L && identical(as.integer(r$registre[[1L]]), 8L) &&
-          identical(r$type_entree[[1L]], "sinistre")
-      }
-      if (!ok) {
-        stop("sommier_ajouter(): un sinistre ne corrige qu'un sinistre de ",
-             "cette foret (`corrige_id` ", cible, ").", call. = FALSE)
-      }
+    if (is.null(cible) || is.na(cible) || !nzchar(cible)) next
+    avant <- Filter(function(x) identical(x$id, cible),
+                    entrees[seq_len(i - 1L)])
+    if (length(avant)) {
+      existe <- TRUE
+      cible_sin <- est_sinistre(avant[[1L]])
+    } else {
+      r <- DBI::dbGetQuery(
+        con,
+        "SELECT registre, payload ->> 'type_entree' AS type_entree
+           FROM entree_sommier WHERE id = $1 AND foret_id = $2",
+        params = list(cible, foret_id))
+      existe <- nrow(r) == 1L
+      cible_sin <- existe && identical(as.integer(r$registre[[1L]]), 8L) &&
+        identical(r$type_entree[[1L]], "sinistre")
+    }
+    if (sin && !cible_sin) {
+      stop("sommier_ajouter(): un sinistre ne corrige qu'un sinistre de ",
+           "cette foret (`corrige_id` ", cible, ").", call. = FALSE)
+    }
+    if (!sin && cible_sin) {
+      stop("sommier_ajouter(): seule une entree `sinistre` peut corriger un ",
+           "sinistre (`corrige_id` ", cible, ").", call. = FALSE)
     }
   }
   invisible(NULL)

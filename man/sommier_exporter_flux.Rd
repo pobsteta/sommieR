@@ -2,7 +2,7 @@
 % Please edit documentation in R/export_valeur_risque.R
 \name{sommier_exporter_flux}
 \alias{sommier_exporter_flux}
-\title{Export du paquet de flux vers nemeton (contrat 1.0)}
+\title{Export du paquet de flux vers nemeton (contrat 1.0 ou 1.1)}
 \usage{
 sommier_exporter_flux(
   con,
@@ -30,7 +30,9 @@ descripteur. Declare \code{TRUE} sans aucun sinistre, il dit Â« aucun sinistre Â
 
 \item{annees_observees}{Nombre d'annees couvertes par l'historique des
 sinistres (entier >= 1), obligatoire pour que nemeton cale ses
-probabilites ; \code{NULL} (defaut) : absent du descripteur, pas de calage.}
+probabilites ; \code{NULL} (defaut) : absent du descripteur, pas de calage.
+\code{sinistres_exhaustif} et \code{annees_observees} sont des arguments de l'export,
+pas des donnees du registre : ils n'ont aucune valeur probante.}
 }
 \value{
 Invisiblement, les chemins des fichiers ecrits (vecteur nomme
@@ -57,10 +59,12 @@ paquet reste un paquet \strong{1.0} valide, identique a celui d'avant.
 }
 }
 \details{
-**Sinistres.** \code{id_sinistre} est l'\code{id} de l'entree ; \code{corrige_id} celui de
-l'entree remplacee ; \code{exceptionnel} s'ecrit \code{oui} / \code{non} ; le descripteur porte
-\code{exhaustif} et \code{annees_observees} sur la ressource \code{sinistres}, et
-\code{contrat_version} passe a \code{1.1}.
+\strong{Sinistres.} \code{id_sinistre} est l'\code{id} de l'entree ; \code{corrige_id} celui de
+l'entree remplacee ; toutes les entrees sont exportees, le lecteur ecarte la
+remplacee. \code{exceptionnel} est un booleen (\code{true} / \code{false}, comme le
+Table Schema). Le descripteur porte, sur la ressource \code{sinistres}, \code{exhaustif}
+et \code{annees_observees} (cette derniere absente tant qu'elle n'est pas donnee :
+nemeton ne cale pas sans elle) ; le \code{contrat_version} passe a \code{1.1}.
 
 Le contrat est un paquet de fichiers, pas une API : \code{sommieR} exporte sans
 \code{nemeton}, qui ne depend pas de \code{sommieR}.

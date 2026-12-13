@@ -26,13 +26,13 @@ lire_csv_sin <- function(chemin) {
 test_that("un sinistre s'ecrit, se corrige par remplacement, ne s'efface pas", {
   con <- nouvelle_base_sin()
   foret <- foret_creer(con, "Foret sinistres A", "privee", surface_ha = 50)
-  a <- ecrire_sin(con, foret, registre8_sinistre("tempete", TRUE, 850))
-  b <- ecrire_sin(con, foret, registre8_sinistre("tempete", TRUE, 900),
+  a <- ecrire_sin(con, foret, registre8_sinistre("tempete", 850, exceptionnel = TRUE))
+  b <- ecrire_sin(con, foret, registre8_sinistre("tempete", 900, exceptionnel = TRUE),
                   corrige_id = a)
   expect_true(sommier_verifier(con, foret)$valide)
   # Une entree ne se corrige qu'une fois.
   expect_error(
-    ecrire_sin(con, foret, registre8_sinistre("tempete", TRUE, 950),
+    ecrire_sin(con, foret, registre8_sinistre("tempete", 950, exceptionnel = TRUE),
                corrige_id = a),
     "corrig")
   # Refus de toute modification ou effacement (declencheurs).
@@ -48,28 +48,49 @@ test_that("un sinistre ne corrige qu'un sinistre, id_flux vise le registre 7", {
   foret <- foret_creer(con, "Foret sinistres B", "privee", surface_ha = 50)
   autre <- ecrire_sin(con, foret, registre8_phenomene("tempete", "Chablis"))
   expect_error(
-    ecrire_sin(con, foret, registre8_sinistre("tempete", TRUE, 1),
+    ecrire_sin(con, foret, registre8_sinistre("tempete", 1, exceptionnel = TRUE),
                corrige_id = autre),
     "ne corrige qu'un sinistre")
+  # Et l'inverse : une entree qui n'est pas un sinistre ne remplace pas un
+  # sinistre (il sortirait de la vue courante en restant dans l'export).
+  sin <- ecrire_sin(con, foret, registre8_sinistre("tempete", 100))
   expect_error(
-    ecrire_sin(con, foret, registre8_sinistre("tempete", TRUE, 1,
+    ecrire_sin(con, foret, registre8_phenomene("tempete", "Chablis"),
+               corrige_id = sin),
+    "seule une entree `sinistre`")
+  # Meme refus dans un seul lot (le sinistre est ecrit plus tot dans le lot).
+  f1 <- uuid_v4()
+  expect_error(
+    sommier_ajouter(con, list(
+      sommier_entree(foret_id = foret, registre = 8L,
+                     date_evenement = "2001-01-01", auteur = "agent-01",
+                     payload = registre8_sinistre("incendie", 5), id = f1),
+      sommier_entree(foret_id = foret, registre = 8L,
+                     date_evenement = "2001-01-02", auteur = "agent-01",
+                     payload = registre8_phenomene("incendie", "Feu"),
+                     corrige_id = f1))),
+    "seule une entree `sinistre`")
+  expect_equal(DBI::dbGetQuery(con, "SELECT count(*)::int AS n FROM entree_sommier
+                                      WHERE id = $1", params = list(f1))$n, 0L)
+  expect_error(
+    ecrire_sin(con, foret, registre8_sinistre("tempete", 1, exceptionnel = TRUE,
                                               id_flux = uuid_v4())),
     "id_flux")
   expect_error(
-    ecrire_sin(con, foret, registre8_sinistre("tempete", TRUE, 1,
+    ecrire_sin(con, foret, registre8_sinistre("tempete", 1, exceptionnel = TRUE,
                                               id_flux = autre)),
     "registre 7")
   vente <- ecrire_sin(con, foret,
                       registre7_ecriture("bois_faconnes", 1999, 5000),
                       registre = 7L)
   expect_error(
-    ecrire_sin(con, foret, registre8_sinistre("tempete", TRUE, 1,
+    ecrire_sin(con, foret, registre8_sinistre("tempete", 1, exceptionnel = TRUE,
                                               id_flux = vente)), NA)
   # Une unite d'une autre foret est refusee, comme aux autres registres.
   ug_autre <- ug_creer(con, foret_creer(con, "Foret sinistres C", "privee",
                                         surface_ha = 5), "1", "2020-01-01")
   expect_error(
-    ecrire_sin(con, foret, registre8_sinistre("incendie", FALSE, 1),
+    ecrire_sin(con, foret, registre8_sinistre("incendie", 1, exceptionnel = FALSE),
                ug = ug_autre),
     "n'appartient pas")
 })
@@ -81,12 +102,11 @@ test_that("export 1.1 : sinistres.csv conforme, corrige_id, ug, id_flux", {
   vente <- ecrire_sin(con, foret,
                       registre7_ecriture("bois_faconnes", 2000, 5000),
                       registre = 7L, date = "2000-03-01")
-  a <- ecrire_sin(con, foret, registre8_sinistre(
-    "tempete", TRUE, 850, id_evenement = "lothar-1999", essence = "Hetre",
+  a <- ecrire_sin(con, foret, registre8_sinistre("tempete", 850, exceptionnel = TRUE, id_evenement = "lothar-1999", essence = "Hetre",
     surface_ha = 12, volume_recupere_m3 = 700, mode_vente = "faconne",
     valeur_recuperee_eur = 21000, indemnite_assurance_eur = 1500.5,
     id_flux = vente, commentaire = "a, \"b\""))
-  b <- ecrire_sin(con, foret, registre8_sinistre("tempete", TRUE, 900,
+  b <- ecrire_sin(con, foret, registre8_sinistre("tempete", 900, exceptionnel = TRUE,
                                                  id_evenement = "lothar-1999"),
                   corrige_id = a, ug = ug)
   dossier <- withr::local_tempdir()
@@ -98,7 +118,7 @@ test_that("export 1.1 : sinistres.csv conforme, corrige_id, ug, id_flux", {
   expect_equal(s$id_sinistre, c(a, b))
   expect_equal(s$corrige_id, c("", a))
   expect_equal(s$date_evenement, c("1999-12-26", "1999-12-26"))
-  expect_equal(s$exceptionnel, c("oui", "oui"))
+  expect_equal(s$exceptionnel, c("true", "true"))
   expect_equal(s$ug_uuid, c("", ug))
   expect_equal(s$id_flux, c(vente, ""))
   expect_equal(s$indemnite_assurance_eur, c("1500.5", ""))

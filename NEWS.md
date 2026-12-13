@@ -2,10 +2,13 @@
 
 * **Sinistres et `sinistres.csv` du paquet de flux, contrat 1.1** (mission 248) : nouveau
   type d'entrée `sinistre` du registre 8, construit par `registre8_sinistre()` (alea,
-  exceptionnel, volumes, valeurs, `id_flux` vers une vente du registre 7…). Mêmes garanties
+  volumes, valeurs, `id_flux` vers une vente du registre 7…). `exceptionnel` est un booléen,
+  vrai par défaut pour `tempete`, `incendie` et `secheresse_sanitaire` (crises de scolytes),
+  faux pour `autre` (D46 de la spec du lot 3), que la saisie peut forcer ; il s'écrit
+  `true` / `false` dans `sinistres.csv` (type `boolean` du descripteur). Mêmes garanties
   que les autres registres : ajout seul, chaîne de hachages, correction par une nouvelle
   entrée portant `corrige_id` (une entrée ne se corrige qu'une fois ; un sinistre ne corrige
-  qu'un sinistre), aucun effacement. Version de schéma du registre 8 : `r8-1.4.0` (les
+  qu'un sinistre et seul un sinistre corrige un sinistre), aucun effacement. Version de schéma du registre 8 : `r8-1.4.0` (les
   entrées passées gardent leur version et leur hachage). `sommier_exporter_flux()` écrit
   `sinistres.csv` et déclare la ressource (`exhaustif`, `annees_observees`) quand il y a un
   sinistre ou que `sinistres_exhaustif` / `annees_observees` est donné ; le contrat passe

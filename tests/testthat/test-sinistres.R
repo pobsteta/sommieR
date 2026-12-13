@@ -1,7 +1,7 @@
 # Mission 248 : le sinistre (registre 8) et sa ligne de sinistres.csv, sans base.
 
 test_that("registre8_sinistre construit un payload valide, champs vides absents", {
-  p <- registre8_sinistre("tempete", TRUE, 850, id_evenement = "lothar-1999",
+  p <- registre8_sinistre("tempete", 850, exceptionnel = TRUE, id_evenement = "lothar-1999",
                           essence = "EPC", surface_ha = 12,
                           volume_recupere_m3 = 700, mode_vente = "faconne",
                           valeur_recuperee_eur = 21000,
@@ -14,27 +14,54 @@ test_that("registre8_sinistre construit un payload valide, champs vides absents"
 })
 
 test_that("registre8_sinistre refuse les valeurs hors contrat", {
-  expect_error(registre8_sinistre("meteorite", FALSE, 1), "alea")
-  expect_error(registre8_sinistre("tempete", "oui", 1), "exceptionnel")
-  expect_error(registre8_sinistre("tempete", NA, 1), "exceptionnel")
-  expect_error(registre8_sinistre("tempete", FALSE, -1), "volume_sinistre_m3")
-  expect_error(registre8_sinistre("tempete", FALSE, 10, surface_ha = -1),
+  expect_error(registre8_sinistre("meteorite", 1, exceptionnel = FALSE), "alea")
+  expect_error(registre8_sinistre("tempete", 1, exceptionnel = "oui"), "exceptionnel")
+  expect_error(registre8_sinistre("tempete", 1, exceptionnel = NA), "exceptionnel")
+  expect_error(registre8_sinistre("tempete", -1, exceptionnel = FALSE), "volume_sinistre_m3")
+  expect_error(registre8_sinistre("tempete", 10, exceptionnel = FALSE, surface_ha = -1),
                "surface_ha")
-  expect_error(registre8_sinistre("tempete", FALSE, 10,
+  expect_error(registre8_sinistre("tempete", 10, exceptionnel = FALSE,
                                   volume_recupere_m3 = 11),
                "volume_recupere_m3")
-  expect_error(registre8_sinistre("tempete", FALSE, 10,
+  expect_error(registre8_sinistre("tempete", 10, exceptionnel = FALSE,
                                   volume_recupere_m3 = -1),
                "volume_recupere_m3")
-  expect_error(registre8_sinistre("tempete", FALSE, 10, mode_vente = "autre"),
+  expect_error(registre8_sinistre("tempete", 10, exceptionnel = FALSE, mode_vente = "autre"),
                "mode_vente")
-  expect_error(registre8_sinistre("tempete", FALSE, 10,
+  expect_error(registre8_sinistre("tempete", 10, exceptionnel = FALSE,
                                   valeur_recuperee_eur = -1), "valeur")
-  expect_error(registre8_sinistre("tempete", FALSE, 10,
+  expect_error(registre8_sinistre("tempete", 10, exceptionnel = FALSE,
                                   indemnite_assurance_eur = -1), "indemnite")
-  expect_error(registre8_sinistre("tempete", FALSE, 10, id_flux = "x"),
+  expect_error(registre8_sinistre("tempete", 10, exceptionnel = FALSE, id_flux = "x"),
                "id_flux")
-  expect_silent(registre8_sinistre("incendie", FALSE, 0, volume_recupere_m3 = 0))
+  expect_silent(registre8_sinistre("incendie", 0, exceptionnel = FALSE, volume_recupere_m3 = 0))
+})
+
+test_that("exceptionnel par defaut selon D46, et la saisie peut le forcer", {
+  par_defaut <- function(alea) registre8_sinistre(alea, 10)$exceptionnel
+  expect_true(par_defaut("tempete"))
+  expect_true(par_defaut("incendie"))
+  expect_true(par_defaut("secheresse_sanitaire"))
+  expect_false(par_defaut("autre"))
+  expect_false(registre8_sinistre("tempete", 10, exceptionnel = FALSE)$exceptionnel)
+  expect_true(registre8_sinistre("autre", 10, exceptionnel = TRUE)$exceptionnel)
+  expect_type(par_defaut("autre"), "logical")
+})
+
+test_that("les 16 colonnes de sinistres.csv, en clair et dans l'ordre du brief", {
+  attendues <- c("id_sinistre", "id_evenement", "date_evenement", "alea",
+                 "exceptionnel", "ug_uuid", "essence", "surface_ha",
+                 "volume_sinistre_m3", "volume_recupere_m3", "mode_vente",
+                 "valeur_recuperee_eur", "indemnite_assurance_eur", "id_flux",
+                 "corrige_id", "commentaire")
+  expect_length(attendues, 16L)
+  expect_identical(COLONNES_SINISTRES_VR, attendues)
+  expect_identical(names(vr_sinistres_depuis_entrees(data.frame())), attendues)
+  d <- vr_descripteur("f", "inconnu", "privee", Sys.time(), avec_sinistres = TRUE)
+  champs <- d$resources[[4]]$schema$fields
+  expect_identical(vapply(champs, `[[`, "", "name"), attendues)
+  type <- vapply(champs, `[[`, "", "type")
+  expect_equal(type[attendues == "exceptionnel"], "boolean")
 })
 
 test_that("les quatre alea du contrat, le type et la version de schema", {
@@ -53,12 +80,12 @@ test_that("vr_sinistres_depuis_entrees : colonnes du contrat, oui/non, vide", {
   e <- data.frame(
     id = c("a", "b"), corrige_id = c(NA, "a"), ug_uuid = c(NA, NA),
     date_evenement = c("1999-12-26", "1999-12-26"),
-    payload = c(pl("tempete", TRUE, 850, essence = "Hetre"),
-                pl("tempete", FALSE, 900, commentaire = "a, \"b\"")),
+    payload = c(pl("tempete", 850, exceptionnel = TRUE, essence = "Hetre"),
+                pl("tempete", 900, exceptionnel = FALSE, commentaire = "a, \"b\"")),
     stringsAsFactors = FALSE)
   s <- vr_sinistres_depuis_entrees(e)
   expect_equal(names(s), COLONNES_SINISTRES_VR)
-  expect_equal(s$exceptionnel, c("oui", "non"))
+  expect_equal(s$exceptionnel, c("true", "false"))
   expect_equal(s$corrige_id, c("", "a"))
   expect_equal(s$volume_sinistre_m3, c("850", "900"))
   e$corrige_id <- c("z", "z")

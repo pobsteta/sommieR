@@ -6,8 +6,8 @@
 \usage{
 registre8_sinistre(
   alea,
-  exceptionnel,
   volume_sinistre_m3,
+  exceptionnel = NULL,
   id_evenement = NULL,
   essence = NULL,
   surface_ha = NULL,
@@ -22,10 +22,14 @@ registre8_sinistre(
 \arguments{
 \item{alea}{L'un de \link{SOMMIER_ALEAS_SINISTRE}.}
 
-\item{exceptionnel}{\code{TRUE} pour une perte catastrophique, \code{FALSE} pour une
-perte naturelle.}
-
 \item{volume_sinistre_m3}{Volume sinistre, en m3 (positif ou nul).}
+
+\item{exceptionnel}{\code{TRUE} pour une perte catastrophique, \code{FALSE} pour une
+perte naturelle. Par defaut (\code{NULL}), selon la decision D46 de la spec
+du lot 3 : \code{TRUE} pour \code{tempete}, \code{incendie} et \code{secheresse_sanitaire}
+(qui couvre les crises de scolytes), \code{FALSE} pour \code{autre}. Le
+gestionnaire peut forcer l'une ou l'autre valeur ; la valeur retenue
+est ecrite dans l'entree.}
 
 \item{id_evenement}{Identifiant libre qui regroupe une crise sur plusieurs
 exercices (facultatif).}
@@ -77,9 +81,11 @@ concerne la foret entiere ; avec, une unite de gestion de cette foret.
 }
 \examples{
 registre8_sinistre(
-  alea = "tempete", exceptionnel = TRUE, volume_sinistre_m3 = 850,
-  id_evenement = "lothar-1999", essence = "EPC", surface_ha = 12
+  alea = "tempete", volume_sinistre_m3 = 850,
+  id_evenement = "lothar-1999", essence = "PIAB", surface_ha = 12
 )
+# une tempete est exceptionnelle par defaut ; on peut le forcer
+registre8_sinistre("tempete", 40, exceptionnel = FALSE)
 
 }
 \seealso{

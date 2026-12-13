@@ -1,4 +1,4 @@
-#' Export du paquet de flux vers nemeton (contrat 1.0, 1.1 avec sinistres)
+#' Export du paquet de flux vers nemeton (contrat 1.0 ou 1.1)
 #'
 #' @description
 #' Ecrit, dans un repertoire, le paquet de fichiers que `nemeton` lit pour
@@ -31,8 +31,8 @@
 #'
 #' **Sinistres.** `id_sinistre` est l'`id` de l'entree ; `corrige_id` celui de
 #' l'entree remplacee ; toutes les entrees sont exportees, le lecteur ecarte la
-#' remplacee. `exceptionnel` s'ecrit `oui` / `non`. Le descripteur porte, sur
-#' la ressource `sinistres`, `exhaustif` et `annees_observees` (cette derniere
+#' remplacee. `exceptionnel` est un booleen (`true` / `false`, comme le
+#' Table Schema). Le descripteur porte, sur la ressource `sinistres`, `exhaustif` et `annees_observees` (cette derniere
 #' absente tant qu'elle n'est pas donnee : nemeton ne cale pas sans elle) ; le
 #' `contrat_version` passe a `1.1`.
 #'
@@ -72,6 +72,8 @@
 #' @param annees_observees Nombre d'annees couvertes par l'historique des
 #'   sinistres (entier >= 1), obligatoire pour que nemeton cale ses
 #'   probabilites ; `NULL` (defaut) : absent du descripteur, pas de calage.
+#'   `sinistres_exhaustif` et `annees_observees` sont des arguments de l'export,
+#'   pas des donnees du registre : ils n'ont aucune valeur probante.
 #' @return Invisiblement, les chemins des fichiers ecrits (vecteur nomme
 #'   `flux`, `prelevements`, `correspondance_ugf`, `datapackage`, et
 #'   `sinistres` s'il est ecrit).
@@ -331,7 +333,7 @@ vr_sinistres_depuis_entrees <- function(entrees) {
       id_evenement = vr_texte(p$id_evenement),
       date_evenement = vr_texte(entrees$date_evenement[[i]]),
       alea = vr_texte(p$alea),
-      exceptionnel = if (isTRUE(p$exceptionnel)) "oui" else "non",
+      exceptionnel = if (isTRUE(p$exceptionnel)) "true" else "false",
       ug_uuid = vr_texte(entrees$ug_uuid[[i]]),
       essence = essence_vers_code(vr_texte(p$essence)),
       surface_ha = vr_nombre(p$surface_ha),
@@ -504,9 +506,8 @@ vr_descripteur <- function(foret_id, regime_tva, statut_foret, exporte_le,
                description = "l'exercice est l'annee"),
       champ_vr("alea", "string", obligatoire = TRUE,
                enum = as.list(SOMMIER_ALEAS_SINISTRE)),
-      champ_vr("exceptionnel", "string", obligatoire = TRUE,
-               enum = list("oui", "non"),
-               description = "oui : perte catastrophique ; non : perte naturelle"),
+      champ_vr("exceptionnel", "boolean", obligatoire = TRUE,
+               description = "true : perte catastrophique ; false : perte naturelle"),
       champ_vr("ug_uuid", "string", description = "vide = echelle foret"),
       champ_vr("essence", "string",
                description = "code a quatre lettres quand le libelle est connu"),
