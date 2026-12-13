@@ -1,4 +1,4 @@
-# Export du paquet de flux vers nemeton (contrat 1.0)
+# Export du paquet de flux vers nemeton (contrat 1.0 ou 1.1)
 
 Ecrit, dans un repertoire, le paquet de fichiers que `nemeton` lit pour
 son bilan « Valeur & risque » (spec 076, contrat des flux 1.0, un
@@ -16,10 +16,24 @@ son bilan « Valeur & risque » (spec 076, contrat des flux 1.0, un
   l'objet `contrat` (version, producteur, date d'export, foret, monnaie,
   regime de TVA, statut de la foret).
 
+- `sinistres.csv` (contrat 1.1, additif) : une ligne par sinistre du
+  registre 8
+  ([`registre8_sinistre()`](https://pobsteta.github.io/sommieR/reference/registre8_sinistre.md)),
+  ecrit seulement s'il y a un sinistre ou si `sinistres_exhaustif` ou
+  `annees_observees` est donne. Sans cela le paquet reste un paquet
+  **1.0** valide, identique a celui d'avant.
+
 ## Usage
 
 ``` r
-sommier_exporter_flux(con, foret_id, chemin, exporte_le = Sys.time())
+sommier_exporter_flux(
+  con,
+  foret_id,
+  chemin,
+  exporte_le = Sys.time(),
+  sinistres_exhaustif = NULL,
+  annees_observees = NULL
+)
 ```
 
 ## Arguments
@@ -42,12 +56,35 @@ sommier_exporter_flux(con, foret_id, chemin, exporte_le = Sys.time())
   Date-heure de l'export (defaut : maintenant), pour un export
   reproductible en test.
 
+- sinistres_exhaustif:
+
+  Le proprietaire declare-t-il tous ses sinistres ? (`TRUE` ou `FALSE`)
+  ; `NULL` (defaut) : non declare, ecrit `false` au descripteur. Declare
+  `TRUE` sans aucun sinistre, il dit « aucun sinistre ».
+
+- annees_observees:
+
+  Nombre d'annees couvertes par l'historique des sinistres (entier \>=
+  1), obligatoire pour que nemeton cale ses probabilites ; `NULL`
+  (defaut) : absent du descripteur, pas de calage. `sinistres_exhaustif`
+  et `annees_observees` sont des arguments de l'export, pas des donnees
+  du registre : ils n'ont aucune valeur probante.
+
 ## Value
 
 Invisiblement, les chemins des fichiers ecrits (vecteur nomme `flux`,
-`prelevements`, `correspondance_ugf`, `datapackage`).
+`prelevements`, `correspondance_ugf`, `datapackage`, et `sinistres` s'il
+est ecrit).
 
 ## Details
+
+**Sinistres.** `id_sinistre` est l'`id` de l'entree ; `corrige_id` celui
+de l'entree remplacee ; toutes les entrees sont exportees, le lecteur
+ecarte la remplacee. `exceptionnel` est un booleen (`true` / `false`,
+comme le Table Schema). Le descripteur porte, sur la ressource
+`sinistres`, `exhaustif` et `annees_observees` (cette derniere absente
+tant qu'elle n'est pas donnee : nemeton ne cale pas sans elle) ; le
+`contrat_version` passe a `1.1`.
 
 Le contrat est un paquet de fichiers, pas une API : `sommieR` exporte
 sans `nemeton`, qui ne depend pas de `sommieR`.

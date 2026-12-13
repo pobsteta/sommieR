@@ -659,7 +659,7 @@ Imprimé A50G, budget prévisionnel et bilan financier.
 - [`sommier_bilan_financier()`](https://pobsteta.github.io/sommieR/reference/sommier_bilan_financier.md)
   : Bilan financier (imprime A50G)
 - [`sommier_exporter_flux()`](https://pobsteta.github.io/sommieR/reference/sommier_exporter_flux.md)
-  : Export du paquet de flux vers nemeton (contrat 1.0)
+  : Export du paquet de flux vers nemeton (contrat 1.0 ou 1.1)
 - [`sommier_execution_budgetaire()`](https://pobsteta.github.io/sommieR/reference/sommier_execution_budgetaire.md)
   : Execution budgetaire
 
@@ -676,6 +676,12 @@ la télédétection.
   : Payload du registre 8 - equilibre foret-gibier
 - [`registre8_detection()`](https://pobsteta.github.io/sommieR/reference/registre8_detection.md)
   : Payload du registre 8 - detection par teledetection
+- [`registre8_sinistre()`](https://pobsteta.github.io/sommieR/reference/registre8_sinistre.md)
+  : Payload du registre 8 - sinistre
+- [`SOMMIER_ALEAS_SINISTRE`](https://pobsteta.github.io/sommieR/reference/SOMMIER_ALEAS_SINISTRE.md)
+  : Alea d'un sinistre
+- [`SOMMIER_MODES_VENTE_SINISTRE`](https://pobsteta.github.io/sommieR/reference/SOMMIER_MODES_VENTE_SINISTRE.md)
+  : Modes de vente du bois sinistre
 - [`registre8_suite_detection()`](https://pobsteta.github.io/sommieR/reference/registre8_suite_detection.md)
   : Payload du registre 8 - suite donnee a une detection
 - [`SOMMIER_TYPES_EVENEMENT`](https://pobsteta.github.io/sommieR/reference/SOMMIER_TYPES_EVENEMENT.md)

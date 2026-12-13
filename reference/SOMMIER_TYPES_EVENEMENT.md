@@ -1,6 +1,6 @@
 # Types d'entree du registre 8
 
-Le registre 8 recouvre trois imprimes et un flux entrant :
+Le registre 8 recouvre trois imprimes, un flux entrant et le sinistre :
 
 - `phenomene` : journal chronologique des phenomenes interessant la vie
   de la foret (imprime A50K) - tempetes, incendies, crises sanitaires,
@@ -16,6 +16,11 @@ Le registre 8 recouvre trois imprimes et un flux entrant :
   validation terrain (voir
   [`sommier_importer_detections()`](https://pobsteta.github.io/sommieR/reference/sommier_importer_detections.md)).
 
+- `sinistre` : sinistre subi, pour le calage du risque (voir
+  [`registre8_sinistre()`](https://pobsteta.github.io/sommieR/reference/registre8_sinistre.md)
+  et le fichier `sinistres.csv` de
+  [`sommier_exporter_flux()`](https://pobsteta.github.io/sommieR/reference/sommier_exporter_flux.md)).
+
 ## Usage
 
 ``` r
@@ -24,4 +29,4 @@ SOMMIER_TYPES_EVENEMENT
 
 ## Format
 
-An object of class `character` of length 4.
+An object of class `character` of length 5.
