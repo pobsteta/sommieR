@@ -21,6 +21,13 @@
   du paquet) ; test de bout en bout jusqu'à `correspondance_ugf.csv` (`ug_1` / `ug_2`,
   `ugf_sans_lien` vide).
 
+* **Un index d'Etalab injoignable est une panne.** Le millésime du fond
+  cadastral se lit sur l'index du dossier ; quand cet index ne répond pas,
+  le millésime reste inconnu, comme avant, mais porte l'attribut `panne`.
+  Le test qui va chercher la source réelle se saute alors au lieu
+  d'échouer : la CI a été prise deux fois en otage le 24 octobre 2026. Un
+  index lu mais sans millésime échoue toujours.
+
 # sommieR 2026.12.3 (2026-12-07)
 
 * **`id_ugf` = `ug_id` du projet** (mission 204, décision de Pascal du 2026-12-07) : le paquet
